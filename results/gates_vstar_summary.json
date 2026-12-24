@@ -1,0 +1,59 @@
+{
+  "vstar": {
+    "gate1_v2_vs_b1_all": {
+      "n_total": 191,
+      "acc_before": 0.6073298429319371,
+      "acc_after": 0.8534031413612565,
+      "n_poison": 7,
+      "n_help": 54,
+      "net_gain": 47,
+      "p_value": 4.32210722073334e-10
+    },
+    "gate1_v2_vs_native_all": {
+      "n_total": 191,
+      "acc_before": 0.743455497382199,
+      "acc_after": 0.8534031413612565,
+      "n_poison": 2,
+      "n_help": 23,
+      "net_gain": 21,
+      "p_value": 1.9431114196777344e-05
+    },
+    "gate1_wrong_roi_poisoning_vs_b1": {
+      "n_total": 9,
+      "acc_before": 0.4444444444444444,
+      "acc_after": 0.3333333333333333,
+      "n_poison": 2,
+      "n_help": 1,
+      "net_gain": -1,
+      "p_value": 1.0
+    },
+    "gate1_wrong_roi_poisoning_vs_native": {
+      "n_total": 9,
+      "acc_before": 0.5555555555555556,
+      "acc_after": 0.3333333333333333,
+      "n_poison": 2,
+      "n_help": 0,
+      "net_gain": -2,
+      "p_value": 0.5
+    },
+    "gate2_pool_recall": {
+      "v2_top1_gt_hit_rate": 0.743455497382199,
+      "pool_gt_hit_rate": 0.8167539267015707,
+      "n_v2_errors": 28,
+      "n_v2_wrong_and_top1_missed": 19,
+      "n_recoverable_in_pool": 7
+    },
+    "gate3_verifier_and_ties": {
+      "n_candidates_scored": 1110,
+      "auc_unary_p_yes": 0.8601,
+      "auc_question_m_loc": 0.8683,
+      "n_total_ties": 29,
+      "n_mixed_ties_with_gt_and_wrong": 12,
+      "mixed_tie_attn_acc": 0.5833,
+      "mixed_tie_rand_acc": 0.1667,
+      "mixed_tie_unary_acc": 0.75,
+      "mixed_tie_mloc_top1_acc": 0.8333,
+      "GO_NO_GO_VERDICT": "CAUTION / PIVOT CHECK: Mixed ties < 10 or attention gain < 5% (check calibration on Visual CoT train or pivot to diagnostic analysis paper)"
+    }
+  }
+}

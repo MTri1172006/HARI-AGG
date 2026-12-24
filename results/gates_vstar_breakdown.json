@@ -1,0 +1,775 @@
+{
+  "n_rows": 191,
+  "by_category": {
+    "direct_attributes": {
+      "n": 115,
+      "b1": 0.5565,
+      "native": 0.7739,
+      "v2": 0.8696,
+      "v2_gt_hit": 0.7652,
+      "pool_gt_hit": 0.8435,
+      "routes": {
+        "roi_union": 86,
+        "fallback_native": 29
+      }
+    },
+    "relative_position": {
+      "n": 76,
+      "b1": 0.6842,
+      "native": 0.6974,
+      "v2": 0.8289,
+      "v2_gt_hit": 0.7105,
+      "pool_gt_hit": 0.7763,
+      "routes": {
+        "fallback_native": 21,
+        "roi_union": 55
+      }
+    }
+  },
+  "by_route": {
+    "fallback_native": {
+      "n": 50,
+      "b1": 0.58,
+      "native": 0.64,
+      "v2": 0.64,
+      "v2_gt_hit": 0.2,
+      "pool_gt_hit": 0.42,
+      "n_wrong_roi": 40
+    },
+    "roi_union": {
+      "n": 141,
+      "b1": 0.617,
+      "native": 0.7801,
+      "v2": 0.9291,
+      "v2_gt_hit": 0.9362,
+      "pool_gt_hit": 0.9574,
+      "n_wrong_roi": 9
+    }
+  },
+  "pool_ranking": {
+    "n_phrases": 268,
+    "phrase_any_gt_rate": 0.8321,
+    "phrase_global_hit_rate": 0.4851,
+    "phrase_tile_only_recover_count": 93,
+    "phrase_top1_mloc_hit_rate": 0.7537,
+    "phrase_top1_unary_hit_rate": 0.75,
+    "sample_all_phrases_mloc_hit_rate": 0.6911,
+    "sample_all_phrases_unary_hit_rate": 0.6963
+  },
+  "delta_sweep": {
+    "0.5": {
+      "n_ties": 14,
+      "n_mixed": 5,
+      "mloc_top1_acc": 0.6,
+      "unary_top1_acc": 0.8
+    },
+    "1.0": {
+      "n_ties": 22,
+      "n_mixed": 9,
+      "mloc_top1_acc": 0.7778,
+      "unary_top1_acc": 0.7778
+    },
+    "1.5": {
+      "n_ties": 29,
+      "n_mixed": 12,
+      "mloc_top1_acc": 0.8333,
+      "unary_top1_acc": 0.75
+    },
+    "2.0": {
+      "n_ties": 34,
+      "n_mixed": 13,
+      "mloc_top1_acc": 0.8462,
+      "unary_top1_acc": 0.7692
+    },
+    "3.0": {
+      "n_ties": 45,
+      "n_mixed": 16,
+      "mloc_top1_acc": 0.875,
+      "unary_top1_acc": 0.8125
+    }
+  },
+  "mixed_ties": [
+    {
+      "id": "direct_attributes/sa_19483",
+      "cat": "direct_attributes",
+      "phrase": "luggage",
+      "span": "the luggage",
+      "n_tie": 2,
+      "attn_hit": 1,
+      "mloc_top1_hit": 1,
+      "unary_hit": 0,
+      "rand_hit": 0,
+      "densities": [
+        0.0171,
+        0.0123
+      ],
+      "top_cands": [
+        {
+          "m": 3.52,
+          "u": 5.58,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 3.06,
+          "u": 6.58,
+          "gt": 0,
+          "src": "t00"
+        },
+        {
+          "m": -5.12,
+          "u": -5.42,
+          "gt": 0,
+          "src": "t11"
+        },
+        {
+          "m": -6.98,
+          "u": -5.47,
+          "gt": 0,
+          "src": "t01"
+        }
+      ]
+    },
+    {
+      "id": "direct_attributes/sa_37675",
+      "cat": "direct_attributes",
+      "phrase": "clock",
+      "span": "the clock",
+      "n_tie": 2,
+      "attn_hit": 1,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.006,
+        0.0058
+      ],
+      "top_cands": [
+        {
+          "m": 3.41,
+          "u": 7.33,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 2.78,
+          "u": 5.88,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -3.2,
+          "u": 0.94,
+          "gt": 0,
+          "src": "t10"
+        },
+        {
+          "m": -4.41,
+          "u": 7.45,
+          "gt": 0,
+          "src": "t11"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_24464",
+      "cat": "relative_position",
+      "phrase": "person with a beanie",
+      "span": "the person with a beanie",
+      "n_tie": 2,
+      "attn_hit": 1,
+      "mloc_top1_hit": 1,
+      "unary_hit": 0,
+      "rand_hit": 1,
+      "densities": [
+        0.0054,
+        0.0047
+      ],
+      "top_cands": [
+        {
+          "m": 2.34,
+          "u": 0.39,
+          "gt": 1,
+          "src": "t11"
+        },
+        {
+          "m": 0.84,
+          "u": 1.12,
+          "gt": 0,
+          "src": "global"
+        },
+        {
+          "m": -9.44,
+          "u": -6.95,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -9.62,
+          "u": -6.83,
+          "gt": 0,
+          "src": "t00"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_25678",
+      "cat": "relative_position",
+      "phrase": "road",
+      "span": "the road",
+      "n_tie": 3,
+      "attn_hit": 0,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 1,
+      "densities": [
+        0.0028,
+        0.0031,
+        0.0029
+      ],
+      "top_cands": [
+        {
+          "m": 1.75,
+          "u": 7.05,
+          "gt": 1,
+          "src": "t11"
+        },
+        {
+          "m": 1.16,
+          "u": 6.86,
+          "gt": 0,
+          "src": "t10"
+        },
+        {
+          "m": 0.59,
+          "u": 6.69,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": -1.72,
+          "u": 6.72,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -3.38,
+          "u": 8.06,
+          "gt": 0,
+          "src": "t00"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_30441",
+      "cat": "relative_position",
+      "phrase": "lamp post",
+      "span": "the lamp post",
+      "n_tie": 2,
+      "attn_hit": 0,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0068,
+        0.0078
+      ],
+      "top_cands": [
+        {
+          "m": 4.16,
+          "u": 8.22,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 3.59,
+          "u": 7.39,
+          "gt": 0,
+          "src": "t00"
+        },
+        {
+          "m": 0.5,
+          "u": 2.12,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -4.61,
+          "u": -4.55,
+          "gt": 0,
+          "src": "t11"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_31784",
+      "cat": "relative_position",
+      "phrase": "house",
+      "span": "the house",
+      "n_tie": 3,
+      "attn_hit": 1,
+      "mloc_top1_hit": 1,
+      "unary_hit": 0,
+      "rand_hit": 0,
+      "densities": [
+        0.0032,
+        0.003,
+        0.0023
+      ],
+      "top_cands": [
+        {
+          "m": 2.78,
+          "u": 5.16,
+          "gt": 1,
+          "src": "t11"
+        },
+        {
+          "m": 2.53,
+          "u": 4.91,
+          "gt": 0,
+          "src": "t10"
+        },
+        {
+          "m": 1.88,
+          "u": 5.31,
+          "gt": 0,
+          "src": "t00"
+        },
+        {
+          "m": 0.97,
+          "u": 5.31,
+          "gt": 0,
+          "src": "t01"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_6887",
+      "cat": "relative_position",
+      "phrase": "blue umbrella",
+      "span": "the blue umbrella",
+      "n_tie": 3,
+      "attn_hit": 1,
+      "mloc_top1_hit": 0,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0051,
+        0.0089,
+        0.0045
+      ],
+      "top_cands": [
+        {
+          "m": 4.44,
+          "u": 9.25,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": 4.06,
+          "u": 12.09,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 3.44,
+          "u": 7.19,
+          "gt": 0,
+          "src": "t00"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_78272",
+      "cat": "relative_position",
+      "phrase": "street",
+      "span": "the street",
+      "n_tie": 2,
+      "attn_hit": 1,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0026,
+        0.0025
+      ],
+      "top_cands": [
+        {
+          "m": 1.84,
+          "u": 4.67,
+          "gt": 1,
+          "src": "t11"
+        },
+        {
+          "m": 0.78,
+          "u": 4.05,
+          "gt": 0,
+          "src": "t10"
+        },
+        {
+          "m": -3.5,
+          "u": 1.33,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -3.56,
+          "u": 1.02,
+          "gt": 0,
+          "src": "t00"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_79349",
+      "cat": "relative_position",
+      "phrase": "person in orange",
+      "span": "the person in orange",
+      "n_tie": 2,
+      "attn_hit": 0,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0032,
+        0.0092
+      ],
+      "top_cands": [
+        {
+          "m": 1.44,
+          "u": 6.69,
+          "gt": 1,
+          "src": "t00"
+        },
+        {
+          "m": 0.42,
+          "u": -0.42,
+          "gt": 0,
+          "src": "global"
+        },
+        {
+          "m": -1.11,
+          "u": -2.89,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -1.34,
+          "u": -2.58,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -4.91,
+          "u": -4.31,
+          "gt": 0,
+          "src": "t11"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_83235",
+      "cat": "relative_position",
+      "phrase": "blue luggage",
+      "span": "the blue luggage on the left or right side of the bus",
+      "n_tie": 2,
+      "attn_hit": 0,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0022,
+        0.0027
+      ],
+      "top_cands": [
+        {
+          "m": 0.7,
+          "u": 1.78,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 0.47,
+          "u": 1.2,
+          "gt": 0,
+          "src": "t10"
+        },
+        {
+          "m": -0.31,
+          "u": 3.42,
+          "gt": 1,
+          "src": "t11"
+        },
+        {
+          "m": -6.56,
+          "u": -4.66,
+          "gt": 0,
+          "src": "t00"
+        },
+        {
+          "m": -7.25,
+          "u": -4.92,
+          "gt": 0,
+          "src": "t01"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_83235",
+      "cat": "relative_position",
+      "phrase": "bus",
+      "span": "the bus",
+      "n_tie": 2,
+      "attn_hit": 0,
+      "mloc_top1_hit": 0,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0027,
+        0.0023
+      ],
+      "top_cands": [
+        {
+          "m": 6.38,
+          "u": 7.52,
+          "gt": 0,
+          "src": "t10"
+        },
+        {
+          "m": 6.12,
+          "u": 8.27,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 3.09,
+          "u": 7.67,
+          "gt": 1,
+          "src": "t11"
+        },
+        {
+          "m": 0.88,
+          "u": 7.36,
+          "gt": 0,
+          "src": "t00"
+        },
+        {
+          "m": 0.53,
+          "u": 7.62,
+          "gt": 0,
+          "src": "t01"
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_87051",
+      "cat": "relative_position",
+      "phrase": "green bucket",
+      "span": "the green bucket on the left or right side of the red tent",
+      "n_tie": 2,
+      "attn_hit": 1,
+      "mloc_top1_hit": 1,
+      "unary_hit": 1,
+      "rand_hit": 0,
+      "densities": [
+        0.0201,
+        0.0018
+      ],
+      "top_cands": [
+        {
+          "m": 1.06,
+          "u": 8.66,
+          "gt": 1,
+          "src": "global"
+        },
+        {
+          "m": 0.36,
+          "u": 6.16,
+          "gt": 0,
+          "src": "t11"
+        },
+        {
+          "m": -6.25,
+          "u": -4.38,
+          "gt": 0,
+          "src": "t01"
+        },
+        {
+          "m": -11.5,
+          "u": -6.67,
+          "gt": 0,
+          "src": "t00"
+        }
+      ]
+    }
+  ],
+  "recoverable_cases": [
+    {
+      "id": "direct_attributes/sa_16306",
+      "cat": "direct_attributes",
+      "route": "fallback_native",
+      "b1": 0,
+      "native": 0,
+      "mloc_all_hit": 0,
+      "unary_all_hit": 0,
+      "phrases": [
+        {
+          "ph": "clock",
+          "n_pool": 4,
+          "top_m": -2.7,
+          "top_m_gt": 0,
+          "top_u_gt": 0,
+          "has_tie": false,
+          "mixed_tie": false
+        }
+      ]
+    },
+    {
+      "id": "direct_attributes/sa_33579",
+      "cat": "direct_attributes",
+      "route": "roi_union",
+      "b1": 0,
+      "native": 0,
+      "mloc_all_hit": 1,
+      "unary_all_hit": 1,
+      "phrases": [
+        {
+          "ph": "woman with yellow backpack",
+          "n_pool": 5,
+          "top_m": 6.41,
+          "top_m_gt": 1,
+          "top_u_gt": 1,
+          "has_tie": false,
+          "mixed_tie": false
+        }
+      ]
+    },
+    {
+      "id": "direct_attributes/sa_59664",
+      "cat": "direct_attributes",
+      "route": "fallback_native",
+      "b1": 0,
+      "native": 0,
+      "mloc_all_hit": 0,
+      "unary_all_hit": 0,
+      "phrases": [
+        {
+          "ph": "dog",
+          "n_pool": 4,
+          "top_m": -4.22,
+          "top_m_gt": 0,
+          "top_u_gt": 0,
+          "has_tie": false,
+          "mixed_tie": false
+        }
+      ]
+    },
+    {
+      "id": "direct_attributes/sa_7609",
+      "cat": "direct_attributes",
+      "route": "roi_union",
+      "b1": 0,
+      "native": 1,
+      "mloc_all_hit": 1,
+      "unary_all_hit": 0,
+      "phrases": [
+        {
+          "ph": "bottle cap",
+          "n_pool": 7,
+          "top_m": 4.78,
+          "top_m_gt": 1,
+          "top_u_gt": 0,
+          "has_tie": true,
+          "mixed_tie": false
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_19421",
+      "cat": "relative_position",
+      "route": "fallback_native",
+      "b1": 0,
+      "native": 0,
+      "mloc_all_hit": 0,
+      "unary_all_hit": 0,
+      "phrases": [
+        {
+          "ph": "red car",
+          "n_pool": 4,
+          "top_m": -4.08,
+          "top_m_gt": 0,
+          "top_u_gt": 0,
+          "has_tie": false,
+          "mixed_tie": false
+        },
+        {
+          "ph": "police car",
+          "n_pool": 3,
+          "top_m": 0.98,
+          "top_m_gt": 1,
+          "top_u_gt": 1,
+          "has_tie": false,
+          "mixed_tie": false
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_23264",
+      "cat": "relative_position",
+      "route": "fallback_native",
+      "b1": 0,
+      "native": 0,
+      "mloc_all_hit": 1,
+      "unary_all_hit": 1,
+      "phrases": [
+        {
+          "ph": "blue truck",
+          "n_pool": 4,
+          "top_m": -6.22,
+          "top_m_gt": 1,
+          "top_u_gt": 1,
+          "has_tie": false,
+          "mixed_tie": false
+        },
+        {
+          "ph": "white vehicle",
+          "n_pool": 4,
+          "top_m": 1.61,
+          "top_m_gt": 1,
+          "top_u_gt": 1,
+          "has_tie": false,
+          "mixed_tie": false
+        }
+      ]
+    },
+    {
+      "id": "relative_position/sa_33280",
+      "cat": "relative_position",
+      "route": "fallback_native",
+      "b1": 1,
+      "native": 0,
+      "mloc_all_hit": 0,
+      "unary_all_hit": 0,
+      "phrases": [
+        {
+          "ph": "scooter",
+          "n_pool": 4,
+          "top_m": 0.91,
+          "top_m_gt": 1,
+          "top_u_gt": 1,
+          "has_tie": false,
+          "mixed_tie": false
+        },
+        {
+          "ph": "cyclist",
+          "n_pool": 8,
+          "top_m": -5.75,
+          "top_m_gt": 0,
+          "top_u_gt": 0,
+          "has_tie": false,
+          "mixed_tie": false
+        }
+      ]
+    }
+  ]
+}
