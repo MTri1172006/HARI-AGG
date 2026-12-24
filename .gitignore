@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Data, models & heavy outputs (downloaded on Kaggle/Colab)
+data/
+checkpoints/
+models/
+outputs/
+*.jsonl
+*.parquet
+*.tsv
+*.zip
+*.pt
+*.pth
+*.safetensors
+*.pkl
+
+# Keep results directory tracked via .gitkeep
+!results/.gitkeep
+
+# Jupyter / OS / IDE
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

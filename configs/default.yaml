@@ -1,0 +1,59 @@
+# HARI-AAG: Attention-Arbitrated Grounding for High-Resolution VQA
+# All hyperparameters (tau, delta, attn_layers) MUST be calibrated ONLY on Visual CoT train split.
+
+seed: 0
+
+models:
+  vlm_id: "Qwen/Qwen3-VL-2B-Instruct"
+  grounder_id: "florence-community/Florence-2-base"
+  dtype: "float16" # T4 uses FP16; L4 supports BF16 ("bfloat16")
+
+budgets:
+  tok_pixels: 1024 # ~32x32 pixels per merged visual token (patch 16, merge 2)
+  global_low_tokens: 512 # ~0.5 MP global context / attention glance
+  mid_tokens: 1024 # ~1.0 MP zoomed union crop / B2_1MP
+  hires_2mp_tokens: 2048 # ~2.0 MP B2_2MP
+  native_tokens: 3300 # ~3.4 MP fallback native cap
+  verify_crop_tokens: 256 # crop budget for batched m_loc verification
+  min_crop_pixels: 200704 # 448 * 448 minimum zoomed crop area
+  min_verify_pixels: 50176 # 224 * 224 minimum verifier crop area
+
+grounding:
+  max_phrases: 3
+  tile_grid: 2 # 2x2 overlapping tiles
+  tile_overlap: 0.15
+  expand_margin: 0.10
+  min_pad_px: 24
+  max_box_area_ratio: 0.50
+  nms_iou_thresh: 0.70
+  max_pool_per_phrase: 8 # cap candidates per phrase after NMS
+  florence_num_beams: 3
+  florence_max_new_tokens: 128
+  batch_tiles: true # batch 4 tiles in one Florence-2 forward pass
+
+verification:
+  batch_size: 4 # batch candidate crops through Qwen3-VL-2B
+  tau_margin: 0.0 # FP32 logit margin threshold (0.0 == p_yes 0.50); calibrate on Visual CoT train!
+  delta_tie: 1.5 # FP32 log-odds tie band for lazy attention arbitration; calibrate on Visual CoT train!
+  hari_v2_early_stop_p: 0.99 # legacy HARI v2 global early-stop threshold
+  hari_v2_trust_th: 0.50 # legacy HARI v2 binary threshold
+
+attention:
+  # Layer indices for Qwen3-VL-2B (28 decoder layers: 0..27).
+  # Calibrate exact layer(s) on Visual CoT train split via scripts/calibrate_viscot.py.
+  layers: [16, 18, 20]
+  eps: 1.0e-6
+  box_pad_cells: 1 # 1-cell padding on low-res grid so tiny boxes never round to empty slice
+  generic_prompt: "Describe this image in general."
+
+cross_policy:
+  # Analytic magnification threshold: union_area <= B_zoom / B_native (~1024/3300 ≈ 0.31)
+  # Policy when union_area > threshold: "native" | "crops_text_coords" | "union"
+  # Final choice should be locked after running the 2x3 diagnostic table in scripts/run_gates.py.
+  large_union_mode: "native"
+  magnification_area_cap: 0.31
+
+paths:
+  data_dir: "./data"
+  output_dir: "./outputs"
+  results_dir: "./results"
