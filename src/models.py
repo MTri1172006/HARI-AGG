@@ -109,13 +109,16 @@ class QwenVLM:
         return probs, n_tok
 
     @torch.no_grad()
-    def yes_no_margin_single(self, image: Image.Image, prompt: str) -> Tuple[float, float]:
-        """Return (fp32_logit_margin, fp32_p_yes) for a single image+prompt."""
-        inputs, _ = self._build_inputs([("img", image), ("text", prompt)], add_generation_prompt=True)
+    def yes_no_margin_parts(self, parts: Sequence[Tuple[str, Any]]) -> Tuple[float, float]:
+        inputs, _ = self._build_inputs(parts, add_generation_prompt=True)
         logits = self.model(**inputs, use_cache=False).logits[0, -1].float()
         margin = float((logits[self.yes_id] - logits[self.no_id]).item())
         p_yes = float(torch.sigmoid(torch.tensor(margin)).item())
         return margin, p_yes
+
+    @torch.no_grad()
+    def yes_no_margin_single(self, image: Image.Image, prompt: str) -> Tuple[float, float]:
+        return self.yes_no_margin_parts([("img", image), ("text", prompt)])
 
     @torch.no_grad()
     def yes_no_margin_batch(
@@ -151,14 +154,24 @@ class QwenVLM:
                     ]
                     for im, tx in zip(batch_imgs, batch_txts)
                 ]
-                inputs = self.processor.apply_chat_template(
-                    convs,
-                    tokenize=True,
-                    add_generation_prompt=True,
-                    padding=True,
-                    return_dict=True,
-                    return_tensors="pt",
-                ).to(self.model.device)
+                try:
+                    inputs = self.processor.apply_chat_template(
+                        convs,
+                        tokenize=True,
+                        add_generation_prompt=True,
+                        return_dict=True,
+                        return_tensors="pt",
+                        processor_kwargs={"padding": True},
+                    ).to(self.model.device)
+                except TypeError:
+                    inputs = self.processor.apply_chat_template(
+                        convs,
+                        tokenize=True,
+                        add_generation_prompt=True,
+                        padding=True,
+                        return_dict=True,
+                        return_tensors="pt",
+                    ).to(self.model.device)
                 logits = self.model(**inputs, use_cache=False).logits[:, -1].float()
                 margins = (logits[:, self.yes_id] - logits[:, self.no_id]).cpu().tolist()
                 for m in margins:

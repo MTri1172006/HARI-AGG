@@ -32,12 +32,18 @@ def download_vstar(data_dir: str | Path) -> Path:
     return target
 
 
-def download_hrbench(data_dir: str | Path) -> Path:
+def download_hrbench(data_dir: str | Path, res: str = "4k") -> Path:
     from huggingface_hub import snapshot_download
 
     target = Path(data_dir) / "hr_bench"
-    if not (target / "hr_bench_4k.parquet").exists():
-        snapshot_download("DreamMr/HR-Bench", repo_type="dataset", local_dir=str(target))
+    pq = f"hr_bench_{res}.parquet"
+    if not (target / pq).exists():
+        snapshot_download(
+            "DreamMr/HR-Bench",
+            repo_type="dataset",
+            local_dir=str(target),
+            allow_patterns=[pq],
+        )
     return target
 
 
@@ -105,7 +111,7 @@ def load_hrbench(
 ) -> List[Dict[str, Any]]:
     """Load HR-Bench 4K or 8K (200 questions x up to 4 cyclic permutations = 800 rows)."""
     assert res in ("4k", "8k"), f"Unsupported HR-Bench resolution: {res}"
-    hr_dir = download_hrbench(data_dir) if auto_download else Path(data_dir) / "hr_bench"
+    hr_dir = download_hrbench(data_dir, res=res) if auto_download else Path(data_dir) / "hr_bench"
     pq_path = hr_dir / f"hr_bench_{res}.parquet"
     img_dir = Path(data_dir) / "hr_imgs" / res
     img_dir.mkdir(parents=True, exist_ok=True)
