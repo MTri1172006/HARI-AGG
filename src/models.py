@@ -58,7 +58,7 @@ class QwenVLM:
         self.yes_id: int = tk.encode("Yes", add_special_tokens=False)[0]
         self.no_id: int = tk.encode("No", add_special_tokens=False)[0]
         self.letter_ids: Dict[str, int] = {
-            L: tk.encode(L, add_special_tokens=False)[0] for L in "ABCDE"
+            L: tk.encode(L, add_special_tokens=False)[0] for L in "ABCDEF"
         }
 
     def _build_inputs(
@@ -104,7 +104,7 @@ class QwenVLM:
         """Exact 1-token forward pass returning FP32 softmax probs over A..D (0 parse failures)."""
         inputs, n_tok = self._build_inputs(parts, add_generation_prompt=True)
         logits = self.model(**inputs, use_cache=False).logits[0, -1].float()
-        ids = [self.letter_ids[L] for L in "ABCDE"[:num_options]]
+        ids = [self.letter_ids[L] for L in "ABCDEF"[:num_options]]
         probs = torch.softmax(logits[ids], dim=-1).cpu().numpy()
         return probs, n_tok
 

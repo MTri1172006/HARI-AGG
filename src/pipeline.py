@@ -91,7 +91,7 @@ class HARIAAGPipeline:
             probs, n_tok = self.vlm.ask_mcq_probs(
                 list(parts) + [("text", q_txt)], len(sample["options"])
             )
-            pred = "ABCDE"[int(np.argmax(probs))]
+            pred = "ABCDEF"[int(np.argmax(probs))]
             return {
                 "pred": pred,
                 "probs": probs.tolist(),

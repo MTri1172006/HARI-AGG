@@ -159,6 +159,97 @@ def load_hrbench(
     return items
 
 
+def load_mme_realworld_lite(
+    data_dir: str | Path,
+    prereg_ids_path: str | Path,
+    revision: str = "0e378f64aea87bb2c30dae8bc600f99fae966711",
+) -> List[Dict[str, Any]]:
+    import re
+    import tempfile
+    import zipfile
+    from huggingface_hub import hf_hub_download
+
+    prereg = json.loads(Path(prereg_ids_path).read_text(encoding="utf-8"))
+    selected_indices = set(int(i) for i in prereg["selected_indices"])
+    target_dir = Path(data_dir) / "mme_realworld_lite"
+    img_dir = target_dir / "imgs"
+    meta_path = target_dir / "MME-RealWorld-Lite.json"
+    img_dir.mkdir(parents=True, exist_ok=True)
+
+    need_extract = not meta_path.exists()
+    if not need_extract:
+        records_chk = json.loads(meta_path.read_text(encoding="utf-8"))
+        for idx in selected_indices:
+            bname = Path(str(records_chk[idx]["Image"])).name
+            if not (img_dir / bname).exists():
+                need_extract = True
+                break
+
+    if need_extract:
+        tmp_dir = Path(tempfile.gettempdir()) / "mme_lite_dl"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        zip_path = hf_hub_download(
+            repo_id="yifanzhang114/MME-RealWorld-Lite",
+            filename="data.zip",
+            repo_type="dataset",
+            revision=revision,
+            local_dir=str(tmp_dir),
+        )
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            names = zf.namelist()
+            by_base = {Path(n).name: n for n in names if not n.endswith("/")}
+            json_member = prereg.get("zip_json_entry", "data/MME-RealWorld-Lite.json")
+            if json_member not in names:
+                json_member = [n for n in names if n.lower().endswith(".json")][0]
+            raw_json = zf.read(json_member)
+            meta_path.write_bytes(raw_json)
+            records_all = json.loads(raw_json.decode("utf-8"))
+            needed_imgs = {Path(str(records_all[idx]["Image"])).name for idx in selected_indices}
+            for bname in needed_imgs:
+                dst = img_dir / bname
+                if not dst.exists():
+                    member = f"data/imgs/{bname}"
+                    if member not in names:
+                        member = by_base[bname]
+                    dst.write_bytes(zf.read(member))
+        try:
+            Path(zip_path).unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    records = json.loads(meta_path.read_text(encoding="utf-8"))
+    items: List[Dict[str, Any]] = []
+    for idx in sorted(selected_indices):
+        r = records[idx]
+        bname = Path(str(r["Image"])).name
+        raw_choices = r["Answer choices"]
+        opts = [re.sub(r"^\([A-F]\)\s*", "", str(c).strip()) for c in raw_choices]
+        gt = str(r["Ground truth"]).strip().upper()
+        if gt.startswith("(") and gt.endswith(")"):
+            gt = gt[1:-1].strip()
+        items.append(
+            {
+                "id": f"mme_lite/{idx}",
+                "idx": idx,
+                "qid": str(r.get("Question_id", idx)),
+                "image_id": bname,
+                "cycle": 0,
+                "benchmark": "mme_realworld_lite",
+                "task_type": "mcq",
+                "subtask": str(r.get("Subtask", "")),
+                "category": str(r.get("Category", "")),
+                "image": str(img_dir / bname),
+                "question": str(r["Text"]).strip(),
+                "options": opts,
+                "gt": gt,
+                "gt_text": opts["ABCDEF".index(gt)] if gt in "ABCDEF" and "ABCDEF".index(gt) < len(opts) else "",
+                "bbox": None,
+                "target_object": None,
+            }
+        )
+    return items
+
+
 def load_viscot_split(
     viscot_json: str | Path,
     image_root: str | Path,

@@ -156,7 +156,7 @@ def causal_safe_attention_prompt(question: str, referring_span: str) -> Tuple[st
 
 
 def mcq_prompt(question: str, options: Sequence[str]) -> str:
-    letters = "ABCDE"
+    letters = "ABCDEF"
     body = question.strip() + "\n" + "\n".join(
         f"{letters[i]}. {opt}" for i, opt in enumerate(options)
     )
