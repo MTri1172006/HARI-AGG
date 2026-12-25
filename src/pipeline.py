@@ -91,7 +91,7 @@ class HARIAAGPipeline:
             probs, n_tok = self.vlm.ask_mcq_probs(
                 list(parts) + [("text", q_txt)], len(sample["options"])
             )
-            pred = "ABCD"[int(np.argmax(probs))]
+            pred = "ABCDE"[int(np.argmax(probs))]
             return {
                 "pred": pred,
                 "probs": probs.tolist(),
@@ -185,15 +185,14 @@ class HARIAAGPipeline:
         )
         return res
 
-    def run_hari_v2(self, img: Image.Image, sample: Dict[str, Any]) -> Dict[str, Any]:
-        """Exact reproduction of original HARI v2 ([:1], global early-stop 0.99, unary p_yes>=0.5)."""
+    def search_hari_v2_rois(self, img: Image.Image, question: str) -> Dict[str, Any]:
         assert self.grounder is not None
         gcfg = self.cfg["grounding"]
         vcfg = self.cfg["verification"]
         w, h = img.size
 
         t0 = time.perf_counter()
-        phrases, raw_targets = self.extract_targets(sample["question"])
+        phrases, raw_targets = self.extract_targets(question)
         rois: List[List[float]] = []
         pys: List[float] = []
         n_flo = 0
@@ -234,24 +233,39 @@ class HARIAAGPipeline:
 
         t_roi = time.perf_counter() - t0
         trust = bool(rois) and min(pys) >= float(vcfg["hari_v2_trust_th"])
-        if trust:
-            parts, route = self._build_visual_parts(img, rois, phrases, override_mode="union")
+        return {
+            "rois": rois,
+            "pys": pys,
+            "phrases": phrases,
+            "raw_targets": raw_targets,
+            "min_p": min(pys) if pys else None,
+            "trust": trust,
+            "n_flo": n_flo,
+            "n_stop": n_stop,
+            "t_roi": t_roi,
+        }
+
+    def run_hari_v2(self, img: Image.Image, sample: Dict[str, Any]) -> Dict[str, Any]:
+        t0 = time.perf_counter()
+        sr = self.search_hari_v2_rois(img, sample["question"])
+        if sr["trust"]:
+            parts, route = self._build_visual_parts(img, sr["rois"], sr["phrases"], override_mode="union")
         else:
             parts, route = [("img", fit_budget(img, self.p_native))], "fallback_native"
 
         res = self._answer(parts, sample)
         res.update(
             route=route,
-            rois=rois,
-            phrases=phrases,
-            raw_targets=raw_targets,
-            min_p=min(pys) if pys else None,
-            n_flo=n_flo,
-            n_stop=n_stop,
-            t_roi=t_roi,
+            rois=sr["rois"],
+            phrases=sr["phrases"],
+            raw_targets=sr["raw_targets"],
+            min_p=sr["min_p"],
+            n_flo=sr["n_flo"],
+            n_stop=sr["n_stop"],
+            t_roi=sr["t_roi"],
             latency=time.perf_counter() - t0,
         )
-        res.update(roi_metrics(rois, sample.get("bbox"), img.size))
+        res.update(roi_metrics(sr["rois"], sample.get("bbox"), img.size))
         return res
 
     def run_hari_aag_variant(

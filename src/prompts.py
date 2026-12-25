@@ -156,8 +156,9 @@ def causal_safe_attention_prompt(question: str, referring_span: str) -> Tuple[st
 
 
 def mcq_prompt(question: str, options: Sequence[str]) -> str:
+    letters = "ABCDE"
     body = question.strip() + "\n" + "\n".join(
-        f"{'ABCD'[i]}. {opt}" for i, opt in enumerate(options)
+        f"{letters[i]}. {opt}" for i, opt in enumerate(options)
     )
     return body + "\nAnswer with the option's letter from the given choices directly."
 
@@ -167,7 +168,7 @@ def open_ended_prompt(question: str) -> str:
 
 
 def parse_mcq_letter(raw: str, num_options: int) -> Optional[str]:
-    m = re.search(r"\b([A-D])\b", raw.upper())
-    if m and "ABCD".index(m.group(1)) < num_options:
+    m = re.search(r"\b([A-E])\b", raw.upper())
+    if m and "ABCDE".index(m.group(1)) < num_options:
         return m.group(1)
     return None
