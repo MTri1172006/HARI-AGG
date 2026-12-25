@@ -1,0 +1,173 @@
+{
+  "n_boxes": 604,
+  "n_images": 134,
+  "mean_gt_mask_ratio": 0.00345,
+  "mean_dist_mask_ratio": 0.00348,
+  "unary": {
+    "box_fpr_tight": 0.1159,
+    "box_fpr_dual_gt_mask": 0.1291,
+    "box_fpr_dual_distractor_mask": 0.1722,
+    "box_fpr_dual_orig": 0.1788,
+    "distractor_mask_minus_gt_mask": {
+      "box_level_delta_fpr": 0.043,
+      "image_clustered_delta_fpr": 0.0367,
+      "image_clustered_delta_fpr_ci95": [
+        0.0183,
+        0.058
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        17,
+        2,
+        115
+      ],
+      "image_level_sign_p": 0.000729,
+      "image_clustered_delta_margin": 3.199,
+      "image_clustered_delta_margin_ci95": [
+        2.505,
+        3.958
+      ]
+    },
+    "orig_minus_distractor_mask": {
+      "box_level_delta_fpr": 0.0066,
+      "image_clustered_delta_fpr": 0.0036,
+      "image_clustered_delta_fpr_ci95": [
+        -0.0061,
+        0.0134
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        6,
+        2,
+        126
+      ],
+      "image_level_sign_p": 0.289062,
+      "image_clustered_delta_margin": 0.095,
+      "image_clustered_delta_margin_ci95": [
+        0.008,
+        0.196
+      ]
+    },
+    "orig_minus_gt_mask": {
+      "box_level_delta_fpr": 0.0497,
+      "image_clustered_delta_fpr": 0.0402,
+      "image_clustered_delta_fpr_ci95": [
+        0.0199,
+        0.0626
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        17,
+        1,
+        116
+      ],
+      "image_level_sign_p": 0.000145,
+      "image_clustered_delta_margin": 3.294,
+      "image_clustered_delta_margin_ci95": [
+        2.62,
+        4.049
+      ]
+    },
+    "gt_mask_minus_tight": {
+      "box_level_delta_fpr": 0.0132,
+      "image_clustered_delta_fpr": 0.0136,
+      "image_clustered_delta_fpr_ci95": [
+        0.0019,
+        0.0267
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        8,
+        2,
+        124
+      ],
+      "image_level_sign_p": 0.109375,
+      "image_clustered_delta_margin": 2.189,
+      "image_clustered_delta_margin_ci95": [
+        1.603,
+        2.79
+      ]
+    }
+  },
+  "mloc": {
+    "box_fpr_tight": 0.0083,
+    "box_fpr_dual_gt_mask": 0.0331,
+    "box_fpr_dual_distractor_mask": 0.0464,
+    "box_fpr_dual_orig": 0.0464,
+    "distractor_mask_minus_gt_mask": {
+      "box_level_delta_fpr": 0.0132,
+      "image_clustered_delta_fpr": 0.0236,
+      "image_clustered_delta_fpr_ci95": [
+        0.0,
+        0.051
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        8,
+        3,
+        123
+      ],
+      "image_level_sign_p": 0.226562,
+      "image_clustered_delta_margin": 1.353,
+      "image_clustered_delta_margin_ci95": [
+        0.86,
+        1.862
+      ]
+    },
+    "orig_minus_distractor_mask": {
+      "box_level_delta_fpr": 0.0,
+      "image_clustered_delta_fpr": 0.0,
+      "image_clustered_delta_fpr_ci95": [
+        0.0,
+        0.0
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        0,
+        0,
+        134
+      ],
+      "image_level_sign_p": 1.0,
+      "image_clustered_delta_margin": 0.057,
+      "image_clustered_delta_margin_ci95": [
+        0.001,
+        0.115
+      ]
+    },
+    "orig_minus_gt_mask": {
+      "box_level_delta_fpr": 0.0132,
+      "image_clustered_delta_fpr": 0.0236,
+      "image_clustered_delta_fpr_ci95": [
+        0.0,
+        0.051
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        8,
+        3,
+        123
+      ],
+      "image_level_sign_p": 0.226562,
+      "image_clustered_delta_margin": 1.41,
+      "image_clustered_delta_margin_ci95": [
+        0.925,
+        1.913
+      ]
+    },
+    "gt_mask_minus_tight": {
+      "box_level_delta_fpr": 0.0248,
+      "image_clustered_delta_fpr": 0.0281,
+      "image_clustered_delta_fpr_ci95": [
+        0.0126,
+        0.0451
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        15,
+        1,
+        118
+      ],
+      "image_level_sign_p": 0.000519,
+      "image_clustered_delta_margin": -0.756,
+      "image_clustered_delta_margin_ci95": [
+        -1.14,
+        -0.353
+      ]
+    }
+  },
+  "vlm_id": "Qwen/Qwen3-VL-4B-Instruct",
+  "tag": "qwen3_4b",
+  "elapsed_s": 1694.0
+}
