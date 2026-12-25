@@ -251,36 +251,43 @@ class FlorenceGrounderModel:
         self,
         images: Sequence[Image.Image],
         phrases: Sequence[str],
+        batch_size: int = 4,
     ) -> List[List[List[float]]]:
-        """Batched Florence-2 grounding across tiles; falls back to sequential on error/OOM."""
         assert len(images) == len(phrases)
         if not images:
             return []
         if len(images) == 1:
             return [self.ground_single(images[0], phrases[0])]
-        try:
-            texts = [self.TASK + ph for ph in phrases]
-            inputs = self.processor(
-                text=texts, images=list(images), padding=True, return_tensors="pt"
-            ).to(self.device, self.dtype)
-            ids = self.model.generate(
-                **inputs,
-                max_new_tokens=self.max_new_tokens,
-                num_beams=self.num_beams,
-                do_sample=False,
-            )
-            decoded = self.processor.batch_decode(ids, skip_special_tokens=False)
-            results: List[List[List[float]]] = []
-            for text, im in zip(decoded, images):
-                out = self.processor.post_process_generation(
-                    text, task=self.TASK, image_size=im.size
+        results: List[List[List[float]]] = []
+        for start in range(0, len(images), batch_size):
+            b_imgs = list(images[start : start + batch_size])
+            b_phs = list(phrases[start : start + batch_size])
+            if len(b_imgs) == 1:
+                results.append(self.ground_single(b_imgs[0], b_phs[0]))
+                continue
+            try:
+                texts = [self.TASK + ph for ph in b_phs]
+                inputs = self.processor(
+                    text=texts, images=b_imgs, padding=True, return_tensors="pt"
+                ).to(self.device, self.dtype)
+                ids = self.model.generate(
+                    **inputs,
+                    max_new_tokens=self.max_new_tokens,
+                    num_beams=self.num_beams,
+                    do_sample=False,
                 )
-                boxes = out.get(self.TASK, {}).get("bboxes", [])
-                results.append([[float(x) for x in b] for b in boxes])
-            return results
-        except (torch.cuda.OutOfMemoryError, RuntimeError, ValueError):
-            torch.cuda.empty_cache()
-            return [self.ground_single(im, ph) for im, ph in zip(images, phrases)]
+                decoded = self.processor.batch_decode(ids, skip_special_tokens=False)
+                for text, im in zip(decoded, b_imgs):
+                    out = self.processor.post_process_generation(
+                        text, task=self.TASK, image_size=im.size
+                    )
+                    boxes = out.get(self.TASK, {}).get("bboxes", [])
+                    results.append([[float(x) for x in b] for b in boxes])
+            except (torch.cuda.OutOfMemoryError, RuntimeError, ValueError):
+                torch.cuda.empty_cache()
+                for im, ph in zip(b_imgs, b_phs):
+                    results.append(self.ground_single(im, ph))
+        return results
 
     def unload(self) -> None:
         del self.model
