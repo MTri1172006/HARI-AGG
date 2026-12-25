@@ -109,53 +109,89 @@ def load_hrbench(
     seed: int = 0,
     auto_download: bool = True,
 ) -> List[Dict[str, Any]]:
-    """Load HR-Bench 4K or 8K (200 questions x up to 4 cyclic permutations = 800 rows)."""
+    import gc
+    import pyarrow.parquet as pq
+
     assert res in ("4k", "8k"), f"Unsupported HR-Bench resolution: {res}"
-    hr_dir = download_hrbench(data_dir, res=res) if auto_download else Path(data_dir) / "hr_bench"
-    pq_path = hr_dir / f"hr_bench_{res}.parquet"
     img_dir = Path(data_dir) / "hr_imgs" / res
     img_dir.mkdir(parents=True, exist_ok=True)
+    meta_path = img_dir / "meta.json"
 
-    df = pd.read_parquet(pq_path)
-    df["qid"] = (df["cycle_category"] == 0).cumsum() - 1
+    if not meta_path.exists():
+        hr_dir = download_hrbench(data_dir, res=res) if auto_download else Path(data_dir) / "hr_bench"
+        pq_path = hr_dir / f"hr_bench_{res}.parquet"
+        meta_cols = ["cycle_category", "category", "question", "A", "B", "C", "D", "answer"]
+        df = pd.read_parquet(pq_path, columns=meta_cols)
+        df["qid"] = (df["cycle_category"] == 0).cumsum() - 1
+        all_qids_meta = sorted(int(q) for q in df["qid"].unique().tolist())
 
-    all_qids = sorted(df["qid"].unique().tolist())
+        # Stream image column only if any JPEG is missing to avoid multi-GB RAM spikes on 8K
+        if not all((img_dir / f"{q:03d}.jpg").exists() for q in all_qids_meta):
+            pf = pq.ParquetFile(pq_path)
+            cur_qid = -1
+            for batch in pf.iter_batches(batch_size=8, columns=["cycle_category", "image"]):
+                cycs = batch.column("cycle_category").to_pylist()
+                imgs = batch.column("image").to_pylist()
+                for cyc_val, b64_img in zip(cycs, imgs):
+                    if int(cyc_val) == 0:
+                        cur_qid += 1
+                    p = img_dir / f"{cur_qid:03d}.jpg"
+                    if not p.exists():
+                        with open(p, "wb") as f:
+                            f.write(base64.b64decode(b64_img))
+            del pf
+
+        records = []
+        for qid, grp in df.groupby("qid", sort=True):
+            for _, row in grp.iterrows():
+                opts = [str(row["A"]), str(row["B"]), str(row["C"]), str(row["D"])]
+                gt = str(row["answer"]).strip().upper()
+                records.append(
+                    {
+                        "qid": int(qid),
+                        "cycle": int(row["cycle_category"]),
+                        "category": str(row["category"]),
+                        "question": str(row["question"]),
+                        "options": opts,
+                        "gt": gt,
+                    }
+                )
+        meta_path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+        del df
+        gc.collect()
+
+    records = json.loads(meta_path.read_text(encoding="utf-8"))
+    all_qids = sorted({int(r["qid"]) for r in records})
     if max_questions is not None and max_questions < len(all_qids):
         all_qids = sorted(random.Random(seed).sample(all_qids, max_questions))
     qid_set = set(all_qids)
     cycle_set = set(cycles)
 
     items: List[Dict[str, Any]] = []
-    for qid, grp in df.groupby("qid", sort=True):
-        if int(qid) not in qid_set:
+    for r in records:
+        qid = int(r["qid"])
+        cyc = int(r["cycle"])
+        if qid not in qid_set or cyc not in cycle_set:
             continue
-        img_path = img_dir / f"{int(qid):03d}.jpg"
-        if not img_path.exists():
-            with open(img_path, "wb") as f:
-                f.write(base64.b64decode(grp["image"].iloc[0]))
-        for _, row in grp.iterrows():
-            cyc = int(row["cycle_category"])
-            if cyc not in cycle_set:
-                continue
-            opts = [str(row["A"]), str(row["B"]), str(row["C"]), str(row["D"])]
-            gt = str(row["answer"]).strip().upper()
-            items.append(
-                {
-                    "id": f"{res}/{int(qid):03d}/c{cyc}",
-                    "qid": int(qid),
-                    "cycle": cyc,
-                    "benchmark": f"hr_{res}",
-                    "task_type": "mcq",
-                    "category": str(row["category"]),  # "single" or "cross"
-                    "image": str(img_path),
-                    "question": str(row["question"]),
-                    "options": opts,
-                    "gt": gt,
-                    "gt_text": opts["ABCD".index(gt)] if gt in "ABCD" else "",
-                    "bbox": None,
-                    "target_object": None,
-                }
-            )
+        opts = r["options"]
+        gt = r["gt"]
+        items.append(
+            {
+                "id": f"{res}/{qid:03d}/c{cyc}",
+                "qid": qid,
+                "cycle": cyc,
+                "benchmark": f"hr_{res}",
+                "task_type": "mcq",
+                "category": r["category"],
+                "image": str(img_dir / f"{qid:03d}.jpg"),
+                "question": r["question"],
+                "options": opts,
+                "gt": gt,
+                "gt_text": opts["ABCD".index(gt)] if gt in "ABCD" else "",
+                "bbox": None,
+                "target_object": None,
+            }
+        )
     return items
 
 

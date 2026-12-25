@@ -66,3 +66,8 @@
 1. **Synthetic Smoke Test First:** Run `--task synthetic_smoke` on a synthetic `7680 × 4320` RGB image and synthetic 5-choice MCQ (`A–E`) for both `2B` and `4B` to verify VRAM and 5-choice softmax without touching any real test sample.
 2. **Execution Order:** Run **`MME-RealWorld-Lite` (`n = 500`, `2B` then `4B`) FIRST**, then **`HR-Bench 8K` (`2B` then `4B`) SECOND**.
 3. **Rerun & Deviation Policy:** Reruns are permitted **strictly** for hardware crashes, CUDA OOM, or network/IO failures without changing any model, prompt, or threshold. If an unexpected dataset formatting/parsing error occurs during real evaluation, only the parser may be patched and every change must be logged under a `## Deviations` section appended below.
+
+---
+
+## Deviations
+1. **2026-12-25 (`HR-Bench 8K` host-RAM OOM fix, IO-only):** During Session 5B startup on Kaggle T4×2, both `2B` workers received Linux OOM `SIGKILL (-9)` because `load_hrbench()` called `pd.read_parquet("hr_bench_8k.parquet")` (full ~3.5 GB compressed / ~10+ GB decoded base64 image column) simultaneously in the parent process and both GPU workers. Patched `load_hrbench()` in `src/datasets.py` to cache lightweight metadata in `meta.json` and stream the `image` column via `pyarrow.parquet.ParquetFile.iter_batches(batch_size=8)` only when JPEGs are missing. Zero changes to models, prompts, thresholds, sample IDs, image decoding, or scoring. `MME-RealWorld-Lite` (`n = 500`, `2B` and `4B`) completed with **zero deviations** under commit `40bfaa41e4a35933097b2b6cfc44a1e6ce58cec3`.
