@@ -1,0 +1,747 @@
+\RequirePackage{fix-cm}
+\documentclass[aspectratio=169,9pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+
+% UIT Template Color Palette
+\definecolor{UITBlue}{HTML}{1554A3}
+\definecolor{UITNavy}{HTML}{0F3561}
+\definecolor{UITOrange}{HTML}{EA5A28}
+\definecolor{UITGreen}{HTML}{2E8B57}
+\definecolor{UITText}{HTML}{222B35}
+\definecolor{UITGray}{HTML}{6B7280}
+\definecolor{UITSoftBlue}{HTML}{F2F6FC}
+\definecolor{UITSoftOrange}{HTML}{FFF5F1}
+\definecolor{UITSoftGreen}{HTML}{ECFDF5}
+\definecolor{UITLine}{HTML}{CBD5E1}
+\definecolor{PlotBlue}{HTML}{3B73B9}
+\definecolor{PlotOrange}{HTML}{DF6E38}
+\definecolor{PlotGreen}{HTML}{32936F}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamercolor{normal text}{fg=UITText,bg=white}
+\setbeamercolor{structure}{fg=UITBlue}
+\setbeamercolor{item}{fg=UITText}
+\setbeamersize{text margin left=0.68cm,text margin right=0.68cm}
+
+\newcommand{\code}[1]{\text{\normalfont\ttfamily #1}}
+\newcommand{\passbadge}{\textcolor{UITGreen}{\textbf{PASS}}}
+\newcommand{\failbadge}{\textcolor{UITOrange}{\textbf{FAIL}}}
+
+\setbeamercolor{footnavy}{fg=white,bg=UITNavy}
+\setbeamercolor{footblue}{fg=white,bg=UITBlue}
+\setbeamercolor{footorange}{fg=white,bg=UITOrange}
+
+\newsavebox{\uitlogowhite}
+\newsavebox{\uitlogoblue}
+
+\newcommand{\buildlogos}{%
+  \sbox{\uitlogowhite}{%
+    \begin{tikzpicture}[scale=1.55]
+      \draw[white,line width=1.15pt,rotate=26] (0,0) ellipse (0.72 and 0.36);
+      \draw[white,line width=1.9pt,rotate=26] (0.58,0.19) arc (24:156:0.72 and 0.36);
+      \draw[white,line width=1.6pt,rotate=26] (-0.64,-0.15) arc (202:278:0.72 and 0.36);
+      \fill[white,rotate=26] (0.64,0.16) circle (0.085);
+      \draw[white,line width=0.95pt] (0,-0.02) circle (0.39);
+      \fill[white] (0,0.28) .. controls (0.11,0.14) and (0.11,-0.02) .. (0,-0.10)
+                   .. controls (-0.11,-0.02) and (-0.11,0.14) .. (0,0.28) -- cycle;
+      \fill[white] (-0.05,-0.08) .. controls (-0.20,0.00) and (-0.27,0.12) .. (-0.22,0.20)
+                   .. controls (-0.12,0.15) and (-0.06,0.04) .. (-0.05,-0.08) -- cycle;
+      \fill[white] (0.05,-0.08) .. controls (0.20,0.00) and (0.27,0.12) .. (0.22,0.20)
+                   .. controls (0.12,0.15) and (0.06,0.04) .. (0.05,-0.08) -- cycle;
+      \draw[white,line width=1.5pt,line cap=round] (-0.25,-0.17) .. controls (-0.12,-0.27) and (0.12,-0.27) .. (0.25,-0.17);
+      \draw[white,line width=1.1pt,line cap=round] (-0.17,-0.26) .. controls (-0.06,-0.33) and (0.06,-0.33) .. (0.17,-0.26);
+    \end{tikzpicture}%
+  }%
+  \sbox{\uitlogoblue}{%
+    \begin{tikzpicture}[scale=0.68]
+      \draw[UITBlue,line width=1.15pt,rotate=26] (0,0) ellipse (0.72 and 0.36);
+      \draw[UITBlue,line width=1.9pt,rotate=26] (0.58,0.19) arc (24:156:0.72 and 0.36);
+      \draw[UITBlue,line width=1.6pt,rotate=26] (-0.64,-0.15) arc (202:278:0.72 and 0.36);
+      \fill[UITBlue,rotate=26] (0.64,0.16) circle (0.085);
+      \draw[UITBlue,line width=0.95pt] (0,-0.02) circle (0.39);
+      \fill[UITBlue] (0,0.28) .. controls (0.11,0.14) and (0.11,-0.02) .. (0,-0.10)
+                     .. controls (-0.11,-0.02) and (-0.11,0.14) .. (0,0.28) -- cycle;
+      \fill[UITBlue] (-0.05,-0.08) .. controls (-0.20,0.00) and (-0.27,0.12) .. (-0.22,0.20)
+                     .. controls (-0.12,0.15) and (-0.06,0.04) .. (-0.05,-0.08) -- cycle;
+      \fill[UITBlue] (0.05,-0.08) .. controls (0.20,0.00) and (0.27,0.12) .. (0.22,0.20)
+                     .. controls (0.12,0.15) and (0.06,0.04) .. (0.05,-0.08) -- cycle;
+      \draw[UITBlue,line width=1.5pt,line cap=round] (-0.25,-0.17) .. controls (-0.12,-0.27) and (0.12,-0.27) .. (0.25,-0.17);
+      \draw[UITBlue,line width=1.1pt,line cap=round] (-0.17,-0.26) .. controls (-0.06,-0.33) and (0.06,-0.33) .. (0.17,-0.26);
+    \end{tikzpicture}%
+  }%
+}
+
+% Fast zero-TikZ 3-segment UIT footer bar (Navy | Royal Blue | Orange page number)
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.28\paperwidth,ht=2.5ex,dp=1.1ex]{footnavy}%
+      \hspace{0.4cm}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.60\paperwidth,ht=2.5ex,dp=1.1ex,center]{footblue}%
+      \fontsize{6.8}{8}\selectfont High-Resolution VQA \textperiodcentered\ Rò rỉ Dual-View, Preregistration \& CMI-LoRA
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.12\paperwidth,ht=2.5ex,dp=1.1ex,center]{footorange}%
+      \fontsize{7.5}{8}\selectfont\bfseries\insertframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+% Exact UIT content slide header (zero nested tikzpicture!)
+\newcommand{\uitheader}[2]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[UITBlue] (current page.north west) rectangle ([yshift=-0.12cm]current page.north east);
+    \node[anchor=north west,text=UITOrange,font=\fontsize{7.2}{8.5}\selectfont\bfseries,inner sep=0pt]
+      at ([xshift=0.68cm,yshift=-0.28cm]current page.north west) {#1};
+    \node[anchor=north west,text=UITBlue,font=\fontsize{10.4}{12.4}\selectfont\bfseries,text width=9.6cm,align=left,inner sep=0pt]
+      (uittitle) at ([xshift=0.68cm,yshift=-0.58cm]current page.north west) {#2};
+    \fill[UITOrange] ([yshift=-0.10cm]uittitle.south west) rectangle ([xshift=1.12cm,yshift=-0.17cm]uittitle.south west);
+    \node[anchor=north east,text=UITGray,font=\fontsize{6.3}{8.2}\selectfont\bfseries,align=right,inner sep=0pt]
+      at ([xshift=-1.75cm,yshift=-0.32cm]current page.north east)
+      {TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN\\ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH};
+    \node[anchor=north east,inner sep=0pt]
+      at ([xshift=-0.42cm,yshift=-0.24cm]current page.north east) {\usebox{\uitlogoblue}};
+  \end{tikzpicture}%
+  \vspace*{1.15cm}%
+}
+
+% Exact UIT full-bleed blue Section Divider slide (zero nested tikzpicture!)
+\newcommand{\uitsection}[2]{%
+  \begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[UITBlue] (current page.south west) rectangle (current page.north east);
+      \node[anchor=west,text=white,font=\fontsize{26}{28}\selectfont\bfseries,inner sep=0pt]
+        at ([xshift=1.15cm,yshift=1.45cm]current page.west) {#1};
+      \fill[UITOrange] ([xshift=1.15cm,yshift=0.80cm]current page.west)
+        rectangle ([xshift=2.65cm,yshift=0.68cm]current page.west);
+      \node[anchor=north west,text=white,font=\fontsize{21}{26}\selectfont\bfseries,text width=12.0cm,align=left,inner sep=0pt]
+        at ([xshift=1.15cm,yshift=0.22cm]current page.west) {#2};
+      \node[anchor=south east,inner sep=0pt]
+        at ([xshift=-1.05cm,yshift=0.85cm]current page.south east) {\usebox{\uitlogowhite}};
+    \end{tikzpicture}
+  \end{frame}%
+}
+
+\newcommand{\uitcard}[3]{%
+  \begin{tikzpicture}
+    \node[draw=UITLine,fill=#1,rounded corners=3pt,inner sep=5pt,text width=\dimexpr#2-11pt\relax,align=left]{#3};
+  \end{tikzpicture}%
+}
+
+\newcommand{\uitbullet}[1]{\item[--] #1}
+
+\begin{document}
+\buildlogos
+
+% ==================== SLIDE 1: COVER ====================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[UITBlue] (current page.south west) rectangle (current page.north east);
+    \fill[UITNavy] (current page.south west) rectangle ([yshift=0.52cm]current page.south east);
+    \fill[UITOrange] ([xshift=0.86\paperwidth]current page.south west) rectangle ([yshift=0.52cm]current page.south east);
+    \node[anchor=north west,text=white!85,font=\fontsize{8}{10}\selectfont\bfseries,inner sep=0pt]
+      at ([xshift=1.05cm,yshift=-0.95cm]current page.north west)
+      {TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN $\cdot$ ĐHQG TP. HỒ CHÍ MINH};
+    \node[anchor=north west,text=white,font=\fontsize{17.5}{22.5}\selectfont\bfseries,text width=13.0cm,align=left,inner sep=0pt]
+      (covertitle) at ([xshift=1.05cm,yshift=-1.60cm]current page.north west)
+      {VERIFIER VÀ CROP GIÚP HAY ĐÁNH LỪA Ở ĐÂU\\TRONG HIGH-RESOLUTION VQA?};
+    \fill[UITOrange] ([yshift=-0.26cm]covertitle.south west)
+      rectangle ([xshift=1.80cm,yshift=-0.38cm]covertitle.south west);
+    \node[anchor=north west,text=white!92,font=\fontsize{10.2}{14.2}\selectfont,text width=11.0cm,align=left,inner sep=0pt]
+      at ([yshift=-0.62cm]covertitle.south west)
+      {Bằng chứng Nhân quả về Rò rỉ Ngữ cảnh Dual-View, Đánh giá Đăng ký Trước (Preregistered) trên VLM Cỡ Nhỏ \& Thiết kế CMI-LoRA};
+    \node[anchor=south west,text=white!90,font=\fontsize{8.2}{11}\selectfont,align=left,inner sep=0pt]
+      at ([xshift=1.05cm,yshift=1.05cm]current page.south west)
+      {\textbf{Phan Minh Trí} \quad|\quad Mã nguồn \& Dữ liệu: \texttt{github.com/MTri1172006/HARI-AGG}\\
+       6 Phiên Kaggle T4$\times$2 (14h31m) $\cdot$ Bản thảo Phase 1 (\texttt{ef1e07b}) $\cdot$ Phase 2 \texttt{CMI-LoRA} (\texttt{3ac8fa6})};
+    \node[anchor=south east,inner sep=0pt]
+      at ([xshift=-0.95cm,yshift=1.10cm]current page.south east) {\usebox{\uitlogowhite}};
+    \node[anchor=center,text=white,font=\fontsize{7.5}{9}\selectfont\bfseries]
+      at ([xshift=0.93\paperwidth,yshift=0.26cm]current page.south west) {2026};
+  \end{tikzpicture}
+\end{frame}
+
+% ==================== SECTION 01 ====================
+\uitsection{01}{BỐI CẢNH VÀ LỘ TRÌNH THỰC NGHIỆM}
+
+% SLIDE 3: Motivation & Pipeline
+\begin{frame}
+  \uitheader{BỐI CẢNH NGHIÊN CỨU}{TỪ VISUAL COT ĐẾN HARI VÀ 3 CÂU HỎI NGHIÊN CỨU}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \begin{itemize}\setlength\itemsep{4.5pt}
+        \footnotesize
+        \uitbullet{\textbf{Visual CoT} (\textit{arXiv:2403.16999}): huấn luyện lại VLM (438K mẫu) để sinh tọa độ bbox và cắt phóng to — tốn compute, khó đổi backbone.}
+        \uitbullet{\textbf{HARI} (training-free): ghép grounder nhẹ (\code{Florence-2-base}) với \textbf{Yes/No Verifier} của chính VLM để quyết định dùng crop hay fallback về \code{native} ($\sim$3.4\,MP).}
+        \uitbullet{\textbf{Định vị nghiên cứu:} dùng HARI làm công cụ đo có kiểm soát để trả lời \textit{verifier và crop thực sự giúp hay đánh lừa ở đâu}.}
+      \end{itemize}
+      \vspace{0.16cm}
+      \uitcard{UITSoftBlue}{\linewidth}{\scriptsize\color{UITNavy}\textbf{Ba câu hỏi nghiên cứu (RQs):}\\[3pt]
+        \textbf{RQ1:} Thêm ảnh toàn cục có khung đỏ (\textit{dual-view}) vào verifier giúp kiểm chứng hay gây \textbf{rò rỉ ngữ cảnh}?\\[2pt]
+        \textbf{RQ2:} Đâu là trần cải thiện trên dev (\textit{Oracle}) và biên giới theo cỡ mô hình (\code{2B/4B}), loại câu (\code{single/cross}), độ phân giải (\code{4K/8K})?\\[2pt]
+        \textbf{RQ3:} Cải tiến gọn \code{HARI v3} ($3\times3$ fallback) giữ được lợi ích gì trên tập held-out khóa trước, và chi phí latency thực tế là bao nhiêu?}
+
+    \column{0.45\textwidth}
+      \centering
+      \vspace{0.05cm}
+      \begin{tikzpicture}[
+        node distance=0.34cm,
+        box/.style={draw=UITBlue,fill=UITSoftBlue,rounded corners=3pt,minimum width=5.6cm,minimum height=0.62cm,align=center,font=\scriptsize\bfseries,text=UITNavy},
+        warn/.style={draw=UITOrange,fill=UITSoftOrange,rounded corners=3pt,minimum width=5.6cm,minimum height=0.72cm,align=center,font=\scriptsize\bfseries,text=UITOrange},
+        ok/.style={draw=UITGreen,fill=UITSoftGreen,rounded corners=3pt,minimum width=5.6cm,minimum height=0.62cm,align=center,font=\scriptsize\bfseries,text=UITGreen},
+        arr/.style={-{Stealth[length=2.0mm]},thick,UITBlue}
+      ]
+        \node[box] (q) {Ảnh độ phân giải cao (2K--8K) + Câu hỏi VQA};
+        \node[box,below=of q] (g) {Florence-2 Grounding (Global / $2\times2$ tiles)};
+        \node[warn,below=of g] (v) {VLM Yes/No Crop Verifier (ngưỡng $0.0$)\\{\normalfont\tiny Tight crop vs. Dual-View (nguy cơ rò rỉ ngữ cảnh!)}};
+        \node[ok,below=of v] (r) {Tin cậy $\to$ Global 0.5\,MP + Zoom ROI 1.0\,MP};
+        \node[box,below=of r] (fb) {Không tin cậy $\to$ \code{HARI v3}: leo thang $3\times3$ tiles\\{\normalfont\tiny Vẫn trượt $\to$ Fallback về \code{Native} ($\sim$3.4\,MP)}};
+        \draw[arr] (q) -- (g);
+        \draw[arr] (g) -- (v);
+        \draw[arr] (v) -- (r);
+        \draw[arr] (r) -- (fb);
+      \end{tikzpicture}\par
+      \vspace{0.10cm}
+      {\tiny\color{UITGray}Toàn bộ thực nghiệm Phase 1 chạy trên Kaggle T4$\times$2 (FP16), tổng quỹ 14h31m / 15h.}
+  \end{columns}
+\end{frame}
+
+% SLIDE 4: 6-Session Roadmap & Rigor
+\begin{frame}
+  \uitheader{KỶ LUẬT THỰC NGHIỆM}{LỘ TRÌNH 6 PHIÊN KAGGLE VÀ CHUẨN THỐNG KÊ}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \scriptsize
+  \begin{tabular}{@{}clllc@{}}
+    \toprule
+    \textbf{Phiên} & \textbf{Vai trò dữ liệu} & \textbf{Tập dữ liệu \& Quy mô} & \textbf{Mục tiêu kiểm định} & \textbf{GPU} \\
+    \midrule
+    1 & Dev / Go-No-Go & V*Bench ($n=191$, 2B) & Pool recall \& attention tie-breaking (\code{HARI-AAG}) & 0h39m \\
+    2 & Dev / Chẩn đoán & V*Bench ($n=50$ fb), HR-4K (800 dòng, 2B) & Fallback Oracle, probe verifier $3\times2$, quy tắc \code{cross} 0.29 & 1h13m \\
+    3 & Dev / Nhân bản cỡ & V*Bench ($n=191$, 2B \& 4B) & Nhân bản rò rỉ dual-view, Oracle \& \code{HARI v3} trên 2B/4B & 1h31m \\
+    4 & Dev / Đối chứng & V*Bench (609/604 box), HR-4K (800 dòng, 2B/4B) & Đối chứng làm mờ vật khác (\code{dist\_mask}), HR-4K 2B/4B & 3h13m \\
+    \rowcolor{UITSoftBlue}
+    5A & \textbf{Held-Out thật} & \textbf{MME-RealWorld-Lite} ($n=500$, 456 ảnh, 2B/4B) & \textbf{Preregistered} (\code{fc0b8fb}): P1 (2B), S1 (4B), 0 deviations & 1h22m \\
+    5B & Stress Test 8K & \textbf{HR-Bench 8K} ($200\times4=800$ dòng, 2B/4B) & Preregistered S2a/S2b (1 bản vá IO-only \code{6292032}) & 2h48m \\
+    \rowcolor{UITSoftBlue}
+    6 & \textbf{Addendum chéo họ} & V*Bench (609 box cố định, \textbf{SmolVLM2 \& InternVL3}) & Preregistered Addendum (\code{306f460}): A1--A3 chéo họ kiến trúc & 3h45m \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.25cm}
+  \begin{itemize}\setlength\itemsep{3.5pt}
+    \footnotesize
+    \uitbullet{\textbf{Tách rạch ròi Dev / Stress / Held-Out:} V*Bench và HR-4K khai báo là tập dev; HR-8K dùng chung 200 câu với HR-4K nên gọi đúng là \textit{Resolution Stress Test}; chỉ MME-500 là held-out sạch 100\%.}
+    \uitbullet{\textbf{Thống kê ghép cặp theo cụm:} Toàn bộ CI 95\% dùng cluster-paired bootstrap theo \code{image\_id} hoặc \code{qid} (5{,}000 lần) + sign test cấp cụm; không dùng McNemar naive trên nhiều box cùng ảnh hay 4 cycle.}
+    \uitbullet{\textbf{Đăng ký trước công khai:} Toàn bộ mã nguồn, manifest 500 ID mẫu và tiêu chí đạt/trượt được commit công khai (\code{PREREGISTRATION.md}) trước khi tải/chạy ảnh kiểm thử.}
+  \end{itemize}
+\end{frame}
+
+% ==================== SECTION 02 ====================
+\uitsection{02}{RÒ RỈ NGỮ CẢNH DUAL-VIEW}
+
+% SLIDE 6: 4-Arm Causal Design
+\begin{frame}
+  \uitheader{THIẾT KẾ NHÂN QUẢ}{4 NHÁNH ĐỐI CHỨNG LÀM MỜ KHỚP DIỆN TÍCH}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}
+    \draw[rounded corners=4pt,draw=UITNavy,fill=UITSoftBlue,line width=1.1pt] (0,0) rectangle (3.35,2.45);
+    \node[font=\footnotesize\bfseries,text=UITNavy] at (1.675,2.20) {1. \code{tight}};
+    \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!75] (0.40,0.78) rectangle (2.95,1.90);
+    \node[font=\tiny\bfseries,align=center,text=UITNavy] at (1.675,1.34) {Zoomed Wrong Crop\\(256 tok, không có\\ảnh toàn cục)};
+    \node[font=\tiny,align=center,text=UITGray] at (1.675,0.34) {Chỉ vùng crop sai (\code{IoU = 0})};
+
+    \begin{scope}[xshift=3.60cm]
+      \draw[rounded corners=4pt,draw=UITGreen,fill=UITSoftGreen,line width=1.1pt] (0,0) rectangle (3.35,2.45);
+      \node[font=\footnotesize\bfseries,text=UITGreen] at (1.675,2.20) {2. \code{dual\_gt\_mask}};
+      \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!45] (0.15,0.76) rectangle (1.92,1.92);
+      \node[font=\tiny,text=UITGray] at (1.03,1.80) {Global (0.5 MP)};
+      \draw[draw=UITOrange,fill=UITLine,line width=1.1pt] (0.24,0.90) rectangle (0.84,1.46);
+      \node[font=\tiny\bfseries,text=UITOrange,scale=0.80] at (0.54,1.18) {Wrong};
+      \draw[draw=UITGray,fill=UITGray!80,dashed] (1.16,1.34) rectangle (1.82,1.70);
+      \node[font=\tiny\bfseries,text=white,scale=0.76] at (1.49,1.52) {GT BLUR};
+      \draw[draw=UITGray,fill=UITLine!80] (1.16,0.86) rectangle (1.82,1.20);
+      \node[font=\tiny,text=UITNavy,scale=0.78] at (1.49,1.03) {Other};
+      \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!75] (2.08,0.90) rectangle (3.22,1.84);
+      \node[font=\tiny\bfseries,align=center,text=UITNavy,scale=0.82] at (2.65,1.37) {Wrong\\Crop\\(100\%)};
+      \draw[-{Stealth[length=1.4mm]},UITOrange,thick] (0.84,1.20) -- (2.06,1.34);
+      \node[font=\tiny,align=center,text=UITGray] at (1.675,0.34) {Khung đỏ + làm mờ GT (\textbf{0.352\%})};
+    \end{scope}
+
+    \begin{scope}[xshift=7.20cm]
+      \draw[rounded corners=4pt,draw=UITBlue,fill=UITSoftBlue,line width=1.1pt] (0,0) rectangle (3.35,2.45);
+      \node[font=\footnotesize\bfseries,text=UITBlue] at (1.675,2.20) {3. \code{dual\_dist\_mask}};
+      \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!45] (0.15,0.76) rectangle (1.92,1.92);
+      \node[font=\tiny,text=UITGray] at (1.03,1.80) {Global (0.5 MP)};
+      \draw[draw=UITOrange,fill=UITLine,line width=1.1pt] (0.24,0.90) rectangle (0.84,1.46);
+      \node[font=\tiny\bfseries,text=UITOrange,scale=0.80] at (0.54,1.18) {Wrong};
+      \draw[draw=UITGreen,fill=UITGreen] (1.16,1.34) rectangle (1.82,1.70);
+      \node[font=\tiny\bfseries,text=white,scale=0.76] at (1.49,1.52) {GT visible};
+      \draw[draw=UITGray,fill=UITGray!80,dashed] (1.16,0.86) rectangle (1.82,1.20);
+      \node[font=\tiny\bfseries,text=white,scale=0.74] at (1.49,1.03) {Dist BLUR};
+      \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!75] (2.08,0.90) rectangle (3.22,1.84);
+      \node[font=\tiny\bfseries,align=center,text=UITNavy,scale=0.82] at (2.65,1.37) {Wrong\\Crop\\(100\%)};
+      \draw[-{Stealth[length=1.4mm]},UITOrange,thick] (0.84,1.20) -- (2.06,1.34);
+      \node[font=\tiny,align=center,text=UITGray] at (1.675,0.34) {Mờ vật khác (\textbf{0.356\%}), giữ GT};
+    \end{scope}
+
+    \begin{scope}[xshift=10.80cm]
+      \draw[rounded corners=4pt,draw=UITOrange,fill=UITSoftOrange,line width=1.1pt] (0,0) rectangle (3.35,2.45);
+      \node[font=\footnotesize\bfseries,text=UITOrange] at (1.675,2.20) {4. \code{dual\_orig}};
+      \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!45] (0.15,0.76) rectangle (1.92,1.92);
+      \node[font=\tiny,text=UITGray] at (1.03,1.80) {Global (0.5 MP)};
+      \draw[draw=UITOrange,fill=UITLine,line width=1.1pt] (0.24,0.90) rectangle (0.84,1.46);
+      \node[font=\tiny\bfseries,text=UITOrange,scale=0.80] at (0.54,1.18) {Wrong};
+      \draw[draw=UITGreen,fill=UITGreen] (1.16,1.34) rectangle (1.82,1.70);
+      \node[font=\tiny\bfseries,text=white,scale=0.76] at (1.49,1.52) {GT visible};
+      \draw[draw=UITGray,fill=UITLine!80] (1.16,0.86) rectangle (1.82,1.20);
+      \node[font=\tiny,text=UITNavy,scale=0.78] at (1.49,1.03) {Other};
+      \draw[rounded corners=2pt,draw=UITGray,fill=UITLine!75] (2.08,0.90) rectangle (3.22,1.84);
+      \node[font=\tiny\bfseries,align=center,text=UITNavy,scale=0.82] at (2.65,1.37) {Wrong\\Crop\\(100\%)};
+      \draw[-{Stealth[length=1.4mm]},UITOrange,thick] (0.84,1.20) -- (2.06,1.34);
+      \node[font=\tiny,align=center,text=UITGray] at (1.675,0.34) {Ảnh toàn cục khung đỏ gốc};
+    \end{scope}
+  \end{tikzpicture}}
+  \vspace{0.22cm}
+  \begin{itemize}\setlength\itemsep{3.5pt}
+    \footnotesize
+    \uitbullet{\textbf{Tập box cố định:} đúng \textbf{609 box sai} (\code{IoU = 0} với GT ngay cả sau khi mở rộng) trên \textbf{135 ảnh} V*Bench (604 box / 134 ảnh với pool 4B), đánh giá cả 2 prompt \code{unary} và \code{mloc}.}
+    \uitbullet{\textbf{Ước lượng nhân quả sạch ($\Delta_{\text{pure}} = \text{FPR}(\code{dist\_mask}) - \text{FPR}(\code{gt\_mask})$):} Nhánh 2 và 3 có cùng độ mờ Gaussian khớp diện tích tới 4 chữ số (\textbf{0.352\%} vs. \textbf{0.356\%}), cùng crop sai 100\%, chỉ khác việc vật đích có lộ diện ngoài khung đỏ hay không.}
+    \uitbullet{\textbf{An toàn Tokenizer xuyên họ mô hình:} Dùng log-odds FP32 $\log\sum e^{z_{\{\text{"Yes"},\text{" Yes"}\}}} - \log\sum e^{z_{\{\text{"No"},\text{" No"}\}}}$; cả \code{SmolVLM2} (\code{AUC\_tight 0.887}) và \code{InternVL3} (\code{0.878}) đều đạt \code{yn\_prob\_mass} $\ge 0.9999$, 0 NaN.}
+  \end{itemize}
+\end{frame}
+
+% SLIDE 7: Cross-Family Bar Charts
+\begin{frame}
+  \uitheader{PHÁT HIỆN TRUNG TÂM}{RÒ RỈ LẶP LẠI Ở 7/8 TỔ HỢP MÔ HÌNH – PROMPT}
+  \centering
+  {\scriptsize
+    \textcolor{UITNavy}{\rule{6pt}{6pt}}\,\code{tight}\qquad
+    \textcolor{PlotGreen}{\rule{6pt}{6pt}}\,\code{dual\_gt\_mask}\qquad
+    \textcolor{PlotBlue}{\rule{6pt}{6pt}}\,\code{dual\_dist\_mask}\qquad
+    \textcolor{UITOrange}{\rule{6pt}{6pt}}\,\code{dual\_orig}
+  }\par\vspace{0.06cm}
+  \begin{columns}[T]
+    \column{0.495\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=1.0pt,bar width=5.6pt,
+          width=7.1cm,height=3.45cm,
+          ymin=0,ymax=54,
+          ylabel={\scriptsize FPR box sai IoU=0 (\%)},
+          title={\scriptsize\bfseries\color{UITNavy}Prompt Unary (\lq\lq Is there a \{obj\}?'')},
+          title style={yshift=-2pt},
+          symbolic x coords={Q3-2B,Q3-4B,Smol2*,IntVL3},
+          xtick=data,
+          xticklabel style={font=\scriptsize},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny,rotate=90,anchor=west,inner sep=0.8pt,color=UITNavy},
+        ]
+          \addplot[fill=UITNavy,draw=white] coordinates {(Q3-2B,11.0) (Q3-4B,11.6) (Smol2*,10.0) (IntVL3,11.8)};
+          \addplot[fill=PlotGreen,draw=white] coordinates {(Q3-2B,18.1) (Q3-4B,12.9) (Smol2*,11.3) (IntVL3,21.2)};
+          \addplot[fill=PlotBlue,draw=white] coordinates {(Q3-2B,32.7) (Q3-4B,17.2) (Smol2*,14.1) (IntVL3,32.7)};
+          \addplot[fill=UITOrange,draw=white] coordinates {(Q3-2B,33.5) (Q3-4B,17.9) (Smol2*,15.1) (IntVL3,35.3)};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:Q3-2B,48.5) {$+15.9$pp ***};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:Q3-4B,32.5) {$+3.7$pp ***};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:Smol2*,29.5) {$+3.4$pp **};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:IntVL3,50.0) {$+13.6$pp ***};
+        \end{axis}
+      \end{tikzpicture}
+
+    \column{0.495\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=1.0pt,bar width=5.6pt,
+          width=7.1cm,height=3.45cm,
+          ymin=0,ymax=54,
+          title={\scriptsize\bfseries\color{UITNavy}Prompt Question-Conditioned (\code{m\_loc})},
+          title style={yshift=-2pt},
+          symbolic x coords={Q3-2B,Q3-4B,Smol2*,IntVL3},
+          xtick=data,
+          xticklabel style={font=\scriptsize},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny,rotate=90,anchor=west,inner sep=0.8pt,color=UITNavy},
+        ]
+          \addplot[fill=UITNavy,draw=white] coordinates {(Q3-2B,7.2) (Q3-4B,0.8) (Smol2*,4.4) (IntVL3,9.5)};
+          \addplot[fill=PlotGreen,draw=white] coordinates {(Q3-2B,12.0) (Q3-4B,3.3) (Smol2*,3.8) (IntVL3,26.6)};
+          \addplot[fill=PlotBlue,draw=white] coordinates {(Q3-2B,17.6) (Q3-4B,4.6) (Smol2*,10.0) (IntVL3,36.8)};
+          \addplot[fill=UITOrange,draw=white] coordinates {(Q3-2B,18.4) (Q3-4B,4.6) (Smol2*,10.0) (IntVL3,36.6)};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:Q3-2B,33.5) {$+7.0$pp ***};
+          \node[font=\tiny\bfseries,text=UITGray,fill=UITSoftBlue,draw=UITGray,rounded corners=2pt,inner sep=1.2pt] at (axis cs:Q3-4B,18.5) {$+2.4$pp (ns)};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:Smol2*,24.5) {$+5.8$pp ***};
+          \node[font=\tiny\bfseries,text=UITOrange,fill=UITSoftOrange,draw=UITOrange,rounded corners=2pt,inner sep=1.2pt] at (axis cs:IntVL3,50.5) {$+10.4$pp ***};
+        \end{axis}
+      \end{tikzpicture}
+  \end{columns}
+  \vspace{0.08cm}
+  \begin{itemize}\setlength\itemsep{2.5pt}
+    \footnotesize
+    \uitbullet{\textbf{7/8 cấu hình có rò rỉ GT thuần có ý nghĩa thống kê:} \code{dist - gt} đạt \textbf{+3.4 đến +15.9 pp} theo cụm ảnh (sign test $p \le 0.0074$); ngoại lệ duy nhất là \code{Qwen3-VL-4B mloc} ($+2.36$ pp, $p=0.227$).}
+    \uitbullet{\textbf{Khác hoàn toàn họ Qwen:} \code{SmolVLM2-2.2B*} (\code{SigLIP-SO400M + Idefics3 + SmolLM2-1.7B}) tăng FPR gấp \textbf{2.65$\times$} trên \code{mloc} ($3.8\% \to 10.0\%$, $p=1.1\times10^{-5}$) với nhiễu làm mờ bằng đúng $0.0\%$.}
+  \end{itemize}
+\end{frame}
+
+% SLIDE 8: Full Causal Table & Approved Abstract Claim
+\begin{frame}
+  \uitheader{PHÂN TÍCH CƠ CHẾ}{BẢNG ĐỐI CHỨNG ĐẦY ĐỦ VÀ PHÁT BIỂU CHUẨN HÓA}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \scriptsize
+  \begin{tabular}{@{}llrrrrrrrc@{}}
+    \toprule
+    \textbf{Mô hình (Vision / LLM)} & \textbf{Prompt} & \textbf{tight} & \textbf{gt\_m} & \textbf{dist\_m} & \textbf{orig} & \textbf{orig$-$dist} & \textbf{dist$-$gt (cụm, CI 95\%)} & \textbf{Sign $p$} & \textbf{Addendum} \\
+    \midrule
+    Qwen3-VL-2B (Q3 / Q3) & unary & 11.0\% & 18.1\% & 32.7\% & 33.5\% & $+1.14$ & $\mathbf{+15.92}\;[+11.29, +20.92]$ & $<10^{-10}$ & -- \\
+    Qwen3-VL-4B (Q3 / Q3) & unary & 11.6\% & 12.9\% & 17.2\% & 17.9\% & $+0.36$ & $\mathbf{+3.67}\;[+1.83, +5.80]$ & $0.00073$ & -- \\
+    \rowcolor{UITSoftBlue}
+    SmolVLM2-2.2B (SigLIP / Smol2) & unary & 10.0\% & 11.3\% & 14.1\% & 15.1\% & $+0.73$ & $\mathbf{+3.37}\;[+1.39, +5.52]$ & $0.00739$ & A1--A3 \passbadge \\
+    InternVL3-2B (IntViT / Q2.5) & unary & 11.8\% & 21.2\% & 32.7\% & 35.3\% & $+2.23^*$ & $\mathbf{+13.60}\;[+8.62, +18.88]$ & $6\times10^{-6}$ & A1--2 \passbadge / A3 \failbadge \\
+    \midrule
+    Qwen3-VL-2B & mloc & 7.2\% & 12.0\% & 17.6\% & 18.4\% & $+0.90$ & $\mathbf{+7.02}\;[+3.86, +10.49]$ & $0.00055$ & -- \\
+    Qwen3-VL-4B & mloc & 0.8\% & 3.3\% & 4.6\% & 4.6\% & $0.00$ & $+2.36\;[0.00, +5.10]$ & $0.227$ & -- \\
+    \rowcolor{UITSoftBlue}
+    SmolVLM2-2.2B & mloc & 4.4\% & 3.8\% & 10.0\% & 10.0\% & $-0.09$ & $\mathbf{+5.78}\;[+3.00, +8.99]$ & $1.1\times10^{-5}$ & desc. \\
+    InternVL3-2B & mloc & 9.5\% & 26.6\% & 36.8\% & 36.6\% & $-0.40$ & $\mathbf{+10.35}\;[+6.57, +14.44]$ & $<10^{-6}$ & desc. \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.16cm}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+      \begin{itemize}\setlength\itemsep{2.5pt}
+        \scriptsize
+        \uitbullet{\textbf{Tách 2 cơ chế:} \code{dist - gt} chiếm \textbf{35\%--112\%} của \code{orig - tight} (ở \code{InternVL3 mloc} là $\sim$38\%); phần còn lại đến từ chính định dạng 2 ảnh + khung đỏ (\code{gt\_mask - tight}).}
+        \uitbullet{\textbf{Ngưỡng cố định 0.0 vs. AUC:} AUC giảm trên Qwen3-VL và SmolVLM2, nhưng \code{InternVL3} trượt A3 ($0.878 \to 0.893$ trên $n_{\text{pos}}=23$) $\Rightarrow$ không bác bỏ giả thuyết hiệu chỉnh ngưỡng.}
+        \uitbullet{\textbf{So với FOCUS} (\textit{arXiv:2508.13744}): bài này tách định lượng rò rỉ vật đích vs. nhiễu làm mờ và định dạng 2 ảnh riêng cho crop verification.}
+      \end{itemize}
+    \column{0.42\textwidth}
+      \uitcard{UITSoftBlue}{\linewidth}{\scriptsize\color{UITBlue}\textbf{Phát biểu chuẩn cho Abstract:}\\[3pt]
+        \color{UITNavy}\textit{\lq\lq In Yes/No crop verification with an added boxed global view, visibility of the target outside the candidate box increases false acceptance at a fixed threshold (7/8 model--prompt settings).''}\\[3pt]
+        \color{UITGray}Luôn dùng \code{dist - gt} làm cỡ hiệu ứng chính; báo cáo minh bạch \code{orig - dist = +2.23\%} trên InternVL3 unary.}
+  \end{columns}
+\end{frame}
+
+% ==================== SECTION 03 ====================
+\uitsection{03}{CHẨN ĐOÁN DEV VÀ ĐÁNH GIÁ PREREGISTERED}
+
+% SLIDE 10: V*Bench Dev Oracle & HARI v3
+\begin{frame}
+  \uitheader{PHÂN TÍCH TẬP DEV}{V*BENCH ORACLE FALLBACK VÀ THIẾT KẾ HARI V3}
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=2pt,bar width=10pt,
+          width=7.0cm,height=3.35cm,
+          ymin=0,ymax=118,
+          ylabel={\scriptsize Accuracy (\%)},
+          title={\scriptsize\bfseries\color{UITNavy}A. Fallback Oracle trên V*Bench (Dev)},
+          title style={yshift=10pt},
+          symbolic x coords={2B-Attr,4B-Attr,2B-Rel,4B-Rel},
+          xticklabels={2B Attr\\($n=29$),4B Attr\\($n=26$),2B Rel\\($n=21$),4B Rel\\($n=26$)},
+          xtick=data,
+          xticklabel style={font=\tiny,align=center},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny\bfseries,color=UITNavy},
+          legend style={at={(0.5,1.02)},anchor=south,legend columns=2,draw=none,fill=none,font=\tiny,/tikz/every even column/.append style={column sep=6pt}}
+        ]
+          \addplot[fill=UITNavy,draw=white] coordinates {(2B-Attr,58.6) (4B-Attr,65.4) (2B-Rel,71.4) (4B-Rel,73.1)};
+          \addplot[fill=PlotGreen,draw=white] coordinates {(2B-Attr,100.0) (4B-Attr,100.0) (2B-Rel,71.4) (4B-Rel,88.5)};
+          \legend{Native fallback,GT-box Oracle}
+        \end{axis}
+      \end{tikzpicture}
+
+    \column{0.49\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=2pt,bar width=10pt,
+          width=7.0cm,height=3.35cm,
+          ymin=60,ymax=104,
+          ylabel={\scriptsize Accuracy (\%)},
+          title={\scriptsize\bfseries\color{UITNavy}B. Toàn tập V*Bench ($n=191$, Dev)},
+          title style={yshift=10pt},
+          symbolic x coords={Native,HARIv2,HARIv3,Oracle},
+          xticklabels={Native\\(3.4MP),HARI v2\\($2\times2$),HARI v3\\($+3\times3$ fb),Oracle\\(GT fb)},
+          xtick=data,
+          xticklabel style={font=\tiny,align=center},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny\bfseries,color=UITNavy},
+          legend style={at={(0.5,1.02)},anchor=south,legend columns=2,draw=none,fill=none,font=\tiny,/tikz/every even column/.append style={column sep=6pt}}
+        ]
+          \addplot[fill=PlotBlue,draw=white] coordinates {(Native,74.4) (HARIv2,84.8) (HARIv3,89.0) (Oracle,91.1)};
+          \addplot[fill=UITOrange,draw=white] coordinates {(Native,83.8) (HARIv2,88.0) (HARIv3,90.6) (Oracle,94.8)};
+          \legend{Qwen3-VL-2B,Qwen3-VL-4B}
+        \end{axis}
+      \end{tikzpicture}
+  \end{columns}
+  \vspace{0.10cm}
+  \begin{itemize}\setlength\itemsep{2.8pt}
+    \footnotesize
+    \uitbullet{\textbf{\code{direct\_attributes} bị nghẽn thuần ở định vị:} Có box GT, cả 2B ($58.6\% \to 100.0\%$, $p=0.00049$) và 4B ($65.4\% \to 100.0\%$, $p=0.00391$) đều đạt tuyệt đối; trong 50 ca fallback 2B, \textbf{39/50 (78\%)} do Florence-2 trượt GT.}
+    \uitbullet{\textbf{\code{relative\_position} chạm trần suy luận:} Ngay với Oracle union crop, 2B đạt đúng \textbf{+0.0 pp} ($71.4\%$, $+4/-4$, $p=1.0$); 4B tăng chưa có ý nghĩa ($73.1\% \to 88.5\%$, $p=0.289$).}
+    \uitbullet{\textbf{Thiết kế \code{HARI v3} (khóa trước Phiên 5):} giữ tight-crop verifier, chỉ leo thang tile $3\times3$ khi \code{v2} fallback $\Rightarrow$ kéo dev V*Bench lên \textbf{89.0\%} (2B, $p=0.0215$) và \textbf{90.6\%} (4B, $p=0.0625$).}
+  \end{itemize}
+\end{frame}
+
+% SLIDE 11: Held-Out MME-RealWorld-Lite 500
+\begin{frame}
+  \uitheader{ĐÁNH GIÁ HELD-OUT KHÓA TRƯỚC}{MME-REALWORLD-LITE ($n=500$, 0 DEVIATIONS)}
+  \begin{columns}[T]
+    \column{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=2pt,bar width=10pt,
+          width=5.7cm,height=3.35cm,
+          enlarge x limits=0.45,
+          ymin=42,ymax=57,
+          ylabel={\scriptsize Accuracy (\%)},
+          title={\scriptsize\bfseries\color{UITNavy}A. Tổng thể MME-500},
+          title style={yshift=10pt},
+          symbolic x coords={2B,4B},
+          xticklabels={Qwen3-VL-2B\\(P1 PASS*),Qwen3-VL-4B\\(S1 tok fail)},
+          xtick=data,
+          xticklabel style={font=\tiny,align=center},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny\bfseries,color=UITNavy},
+          legend style={at={(0.5,1.02)},anchor=south,legend columns=3,draw=none,fill=none,font=\tiny,/tikz/every even column/.append style={column sep=4pt}}
+        ]
+          \addplot[fill=UITNavy,draw=white] coordinates {(2B,47.8) (4B,50.0)};
+          \addplot[fill=PlotOrange,draw=white] coordinates {(2B,50.4) (4B,51.0)};
+          \addplot[fill=PlotBlue,draw=white] coordinates {(2B,51.2) (4B,51.8)};
+          \legend{Native,v2,v3}
+        \end{axis}
+      \end{tikzpicture}
+
+    \column{0.58\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=1.5pt,bar width=8.5pt,
+          width=8.1cm,height=3.35cm,
+          ymin=-7.8,ymax=15.8,
+          ylabel={\scriptsize $\Delta$ Acc (v3$-$nat, pp)},
+          title={\scriptsize\bfseries\color{UITNavy}B. 5 Domain --- Thăm dò (Image-Clustered $\Delta$, pp)},
+          title style={yshift=10pt},
+          symbolic x coords={Mon,Drive,Diag,RS,OCR},
+          xticklabels={Monitoring\\($135$),Driving\\($154$),Diagram\\($42$),RemSens\\($64$),OCR\\($105$)},
+          xtick=data,
+          xticklabel style={font=\tiny,align=center},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          extra y ticks={0},extra y tick labels={},extra y tick style={grid=major,grid style={solid,UITNavy,line width=0.6pt}},
+          nodes near coords,
+          every node near coord/.append style={font=\tiny\bfseries,color=UITNavy},
+          legend style={at={(0.5,1.02)},anchor=south,legend columns=2,draw=none,fill=none,font=\tiny,/tikz/every even column/.append style={column sep=6pt}}
+        ]
+          \addplot[fill=PlotBlue,draw=white] coordinates {(Mon,11.7) (Drive,0.7) (Diag,7.1) (RS,1.6) (OCR,0.0)};
+          \addplot[fill=UITOrange,draw=white] coordinates {(Mon,6.5) (Drive,6.2) (Diag,-2.4) (RS,-1.6) (OCR,-3.8)};
+          \legend{2B (v3$-$nat),4B (v3$-$nat)}
+        \end{axis}
+      \end{tikzpicture}
+  \end{columns}
+  \vspace{0.08cm}
+  \begin{itemize}\setlength\itemsep{2.5pt}
+    \footnotesize
+    \uitbullet{\textbf{P1 (\code{2B v3 - native}) \passbadge{} (sát nút):} theo câu hỏi \textbf{+3.40 pp} $[+0.20, +6.59]$; theo cụm 456 ảnh \textbf{+3.95 pp} $[+0.55, +7.46]$ ($p=0.0464$); giảm ans-stage tokens còn $0.558\times$ nhưng chậm hơn \textbf{1.66$\times$} ($3.22\to5.35$s).}
+    \uitbullet{\textbf{S1 (\code{4B}) \failbadge{} điều kiện ghép:} acc đạt non-inferiority ($+1.80 / +2.14$ pp, $\text{CI}_{\text{lo}} > -3.0\%$, latency $1.00\times$), nhưng ans-stage visual tokens = \textbf{0.5425$\times$} (trượt ngưỡng $\le 0.50\times$).}
+    \uitbullet{\textbf{Đọc kết quả thận trọng:} \code{v3 vs v2} ($+0.80$ pp) chưa xác lập; phân tách 5 domain chỉ mang tính thăm dò (\code{Monitoring} $p=0.0118$ chưa qua Bonferroni $\alpha/10=0.005$); \code{2B+v3 vs 4B native} không phát hiện khác biệt.}
+  \end{itemize}
+\end{frame}
+
+% SLIDE 12: HR-Bench 4K vs 8K Stress Test
+\begin{frame}
+  \uitheader{STRESS TEST ĐỘ PHÂN GIẢI}{HR-BENCH 4K $\to$ 8K ($200\text{ QIDS} \times 4\text{ CYCLES}$)}
+  \centering
+  {\scriptsize
+    \textcolor{UITNavy}{\rule{6pt}{6pt}}\,Native ($\sim$3.3k ans-tok)\qquad
+    \textcolor{PlotOrange}{\rule{6pt}{6pt}}\,\code{v2\_union}\qquad
+    \textcolor{PlotBlue}{\rule{6pt}{6pt}}\,\code{v3\_union} ($\sim$1.4k ans-tok)
+  }\par\vspace{0.05cm}
+  \begin{columns}[T]
+    \column{0.495\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=0.9pt,bar width=5.6pt,
+          width=7.1cm,height=3.35cm,
+          ymin=46,ymax=104,
+          ylabel={\scriptsize Accuracy (4-cycle, \%)},
+          title={\scriptsize\bfseries\color{UITNavy}Qwen3-VL-2B: HR-4K vs. HR-8K},
+          title style={yshift=-2pt},
+          symbolic x coords={O4,O8,S4,S8,C4,C8},
+          xticklabels={Ov\\4K,Ov\\8K,Sgl\\4K,Sgl\\8K,Crs\\4K,Crs\\8K},
+          xtick=data,
+          xticklabel style={font=\tiny,align=center},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny,rotate=90,anchor=west,inner sep=0.6pt,color=UITNavy},
+        ]
+          \addplot[fill=UITNavy,draw=white] coordinates {(O4,68.3) (O8,62.3) (S4,79.5) (S8,69.8) (C4,57.0) (C8,54.8)};
+          \addplot[fill=PlotOrange,draw=white] coordinates {(O4,73.4) (O8,68.5) (S4,86.8) (S8,78.3) (C4,60.0) (C8,58.8)};
+          \addplot[fill=PlotBlue,draw=white] coordinates {(O4,74.8) (O8,68.8) (S4,88.5) (S8,79.3) (C4,61.0) (C8,58.3)};
+        \end{axis}
+      \end{tikzpicture}
+
+    \column{0.495\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          ybar=0.9pt,bar width=5.6pt,
+          width=7.1cm,height=3.35cm,
+          ymin=46,ymax=104,
+          title={\scriptsize\bfseries\color{UITNavy}Qwen3-VL-4B: HR-4K vs. HR-8K},
+          title style={yshift=-2pt},
+          symbolic x coords={O4,O8,S4,S8,C4,C8},
+          xticklabels={Ov\\4K,Ov\\8K,Sgl\\4K,Sgl\\8K,Crs\\4K,Crs\\8K},
+          xtick=data,
+          xticklabel style={font=\tiny,align=center},
+          yticklabel style={font=\scriptsize},
+          ymajorgrids=true,grid style={dashed,UITLine},
+          axis x line*=bottom,axis y line*=left,
+          nodes near coords,
+          every node near coord/.append style={font=\tiny,rotate=90,anchor=west,inner sep=0.6pt,color=UITNavy},
+        ]
+          \addplot[fill=UITNavy,draw=white] coordinates {(O4,73.9) (O8,67.1) (S4,83.0) (S8,71.0) (C4,64.8) (C8,63.3)};
+          \addplot[fill=PlotOrange,draw=white] coordinates {(O4,73.6) (O8,68.1) (S4,85.5) (S8,77.8) (C4,61.8) (C8,58.5)};
+          \addplot[fill=PlotBlue,draw=white] coordinates {(O4,74.5) (O8,70.4) (S4,86.5) (S8,80.8) (C4,62.5) (C8,60.0)};
+        \end{axis}
+      \end{tikzpicture}
+  \end{columns}
+  \vspace{0.08cm}
+  \begin{itemize}\setlength\itemsep{2.5pt}
+    \footnotesize
+    \uitbullet{\textbf{S2a trên HR-8K:} \textbf{2B Overall \passbadge} ($62.25\% \to 68.75\%$, $+6.50$ pp $[+1.87, +11.25]$, $p=0.017$; \code{single} $+9.50$ pp). \textbf{4B Overall \failbadge} ($67.13\% \to 70.37\%$, $+3.25$ pp $[-1.87, +8.50]$), dù \code{4B single} đạt \textbf{+9.75 pp} ($p=0.0125$) và \code{v3 vs v2} đạt \textbf{+2.25 pp} ($[+0.37, +4.50]$).}
+    \uitbullet{\textbf{Biên giới \code{cross} \& S2b \failbadge:} \code{4B cross} đứng dưới \code{native} ở cả 4K ($62.5\%$ vs $64.8\%$) lẫn 8K ($60.0\%$ vs $63.3\%$); \code{S2b} ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) trượt ở cả 2B ($0.00$ pp) và 4B ($+2.62$ pp, CI độc lập $[-4.24, +9.48]$).}
+  \end{itemize}
+\end{frame}
+
+% SLIDE 13: Scorecard & Cost Table
+\begin{frame}
+  \uitheader{TỔNG HỢP CHẤM ĐIỂM}{SCORECARD PREREGISTRATION VÀ CHI PHÍ THỰC TẾ}
+  \noindent{\scriptsize\textbf{\color{UITNavy}1. Toàn bộ Endpoint đã khóa trước trong \code{PREREGISTRATION.md}:}}
+  \vspace{0.05cm}
+
+  \resizebox{\textwidth}{!}{%
+  \scriptsize
+  \begin{tabular}{@{}llllc@{}}
+    \toprule
+    \textbf{Endpoint} & \textbf{Tập \& Mô hình} & \textbf{Tiêu chí khóa trước} & \textbf{Kết quả thực đo} & \textbf{Phán quyết} \\
+    \midrule
+    \textbf{P1 (Primary)} & MME-500 (2B) & Image-clustered CI$_{\text{lo}} > 0$ & $+3.95$ pp $[+0.55, +7.46]$ (item $+3.40$ $[+0.20, +6.59]$) & \passbadge \\
+    \textbf{S1} & MME-500 (4B) & CI$_{\text{lo}} > -3.0$ pp \textbf{VÀ} tok $\le 0.50\times$ & Acc $+2.14$ $[-1.59, +5.76]$ (\passbadge); ans-tok $0.5425\times$ (\failbadge) & \failbadge \\
+    \textbf{S2a} & HR-8K (2B / 4B) & \code{qid}-clustered CI$_{\text{lo}} > 0$ & 2B $+6.50$ $[+1.87, +11.25]$; 4B $+3.25$ $[-1.87, +8.50]$ & 2B \passbadge / 4B \failbadge \\
+    \textbf{S2b} & HR-8K vs. 4K & $\Delta_{8\text{K}} > \Delta_{4\text{K}}$ (paired) & 2B $0.00$ pp; 4B $+2.62$ pp (xấp xỉ $[-4.24, +9.48]$; Dev. \#2) & \failbadge \\
+    \textbf{Add. A1--A2} & V*Bench (Smol / IntVL) & \code{dist-gt} $>0$ \& $>$ \code{orig-dist} & SmolVLM2 $+3.37$ ($p=0.0074$); InternVL3 $+13.60$ ($p=6\times10^{-6}$) & \passbadge\ (2/2) \\
+    \textbf{Add. A3} & V*Bench (Smol / IntVL) & $\text{AUC}_{\text{dual}} < \text{AUC}_{\text{tight}}$ ($n_{\text{pos}}=23$) & SmolVLM2 $0.887\to0.881$; InternVL3 $0.878\to0.893$ & Smol \passbadge / IntVL \failbadge \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.18cm}
+  \noindent{\scriptsize\textbf{\color{UITNavy}2. Đánh đổi thực tế: Answer-Stage Visual Tokens đặt cạnh Latency T4 \& VRAM (không gọi là tiết kiệm tính toán):}}
+  \vspace{0.05cm}
+
+  \resizebox{\textwidth}{!}{%
+  \scriptsize
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \textbf{Benchmark} & \textbf{Mô hình} & \textbf{Native Acc} & \textbf{HARI v3 Acc} & \textbf{Ans-Stage Vis. Tokens (v3 / nat)} & \textbf{Latency T4 (nat $\to$ v3)} & \textbf{Peak VRAM} \\
+    \midrule
+    V*Bench (dev) & Qwen3-VL-2B / 4B & 74.4\% / 83.8\% & 89.0\% / 90.6\% & 1089 / 1145 vs. 3246 ($0.34$--$0.35\times$) & v2$\to$v3: 3.3$\to$4.1s / 4.9$\to$5.9s & 6.9 / 13.4 GB \\
+    HR-4K (dev) & Qwen3-VL-2B / 4B & 68.3\% / 73.9\% & 74.8\% / 74.5\% & 1385 / 1386 vs. 3251 ($0.43\times$) & -- & 6.9 / 13.4 GB \\
+    \rowcolor{UITSoftBlue}
+    MME-500 (held-out) & Qwen3-VL-2B / 4B & 47.8\% / 50.0\% & 51.2\% / 51.8\% & \textbf{1438 / 1398 vs. 2577 ($0.56 / 0.54\times$)} & \textbf{3.22$\to$5.35s ($1.66\times$) / 5.69$\to$5.70s ($1.00\times$)} & 6.9 / 13.4 GB \\
+    HR-8K (stress) & Qwen3-VL-2B / 4B & 62.3\% / 67.1\% & 68.8\% / 70.4\% & 1466 / 1452 vs. 3305 ($0.44\times$) & -- & 6.9 / 13.4 GB \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+% ==================== SECTION 04 ====================
+\uitsection{04}{KẾT QUẢ ÂM, GIỚI HẠN VÀ BẢN THẢO PHASE 1}
+
+% SLIDE 15: Negative Results, Limitations & Completed Phase 1 Paper
+\begin{frame}
+  \uitheader{LIÊM CHÍNH KHOA HỌC}{4 GIẢ THUYẾT BỊ LOẠI, DEVIATIONS VÀ BẢN THẢO PHASE 1}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \uitcard{UITSoftOrange}{\linewidth}{\scriptsize\color{UITOrange}\textbf{4 Giả thuyết bị số liệu bác bỏ (Negative Results):}\\[3pt]
+        \color{UITText}
+        \textbf{1. Attention tie-breaking (\code{HARI-AAG}):} chỉ đạt \textbf{58.3\%} trên 12 mixed ties V*Bench, thua \code{unary} (75.0\%) và \code{m\_loc} (83.3\%) $\to$ loại bỏ.\\[2.5pt]
+        \textbf{2. Dual-View / padded verifier:} gây rò rỉ ngữ cảnh 7/8 cấu hình, kéo \code{routed\_gt\_hit} tụt xuống 18--31\% ở probe fallback.\\[2.5pt]
+        \textbf{3. Quy tắc \code{crops\_text\_coords} (cap 0.29):} tương tác \code{single/cross} không xác lập ở cả 4K lẫn 8K.\\[2.5pt]
+        \textbf{4. Kỳ vọng 8K mở rộng lợi thế \& 4B \code{cross}:} \code{S2b} trượt ($\Delta_{8\text{K}} = \Delta_{4\text{K}}$ trên 2B), \code{4B cross} thua \code{native}.}
+
+    \column{0.49\textwidth}
+      \uitcard{UITSoftBlue}{\linewidth}{\scriptsize\color{UITBlue}\textbf{Giới hạn, Deviations \& Bản thảo Phase 1 đã hoàn tất:}\\[3pt]
+        \color{UITText}
+        \textbf{-- Deviation \#1 (\code{6292032}):} vá đọc streaming \code{pyarrow} tránh tràn CPU RAM 8K (IO-only; MME-500 có 0 deviations).\\[2pt]
+        \textbf{-- Deviation \#2 (\code{S2b}):} Phiên 4 chưa lưu per-\code{qid} rows nên không chạy được paired bootstrap 4K--8K $\to$ ghi \failbadge.\\[2pt]
+        \textbf{-- Lưu trữ dữ liệu thô:} Phiên 5A/5B đủ per-item/qid trên GitHub; Phiên 1--4 chỉ còn summary (\code{0 Versions} Kaggle) $\to$ ghi rõ trong Limitations.\\[2pt]
+        \textbf{-- Bản thảo LaTeX hoàn chỉnh (\code{paper/main.tex}, \code{ef1e07b}):} 8 mục chuẩn hội nghị, 22 trích dẫn đã xác minh tác giả (gồm \code{FOCUS} \code{2508.13744}, \code{MIMIC}, \code{arXiv:2611.11873}), 0 lỗi cú pháp, 0 từ \lq\lq first''.}
+  \end{columns}
+\end{frame}
+
+% ==================== SECTION 05 ====================
+\uitsection{05}{PHÁT TRIỂN PHASE 2:\\CMI-LORA}
+
+% SLIDE 17: Phase 2 CMI-LoRA Design & Roadmap
+\begin{frame}
+  \uitheader{PHÁT TRIỂN PHASE 2}{CMI-LORA: HINGE ĐƠN ĐIỆU NHÂN QUẢ MỘT PHÍA}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \uitcard{UITSoftBlue}{\linewidth}{\scriptsize\color{UITNavy}\textbf{Bối cảnh 4 vòng tranh luận phản biện với Claude (Vòng 15--18):}\\[2.5pt]
+        Vùng 100\% training-free 2025--2026 đã bão hòa (6 ý tưởng A--E, G bị loại vì trùng \code{CAST}, \code{FOVEA}, \code{CABLE}, \code{Foveated Compression}, \code{CropVLM}). Mở khóa \textbf{LoRA nhẹ trên Colab L4} cho bài toán đa thực thể nơi \code{tight\_unary} mù ngữ cảnh còn Dual-View bị rò rỉ.}
+      \vspace{0.14cm}
+      \uitcard{UITSoftGreen}{\linewidth}{\scriptsize\color{UITGreen}\textbf{Hàm mất mát \code{CMI-LoRA} (khóa tại \code{PREREGISTRATION\_PHASE2.md}):}\\[3pt]
+        \color{UITNavy}$\mathcal{L}_{\text{CMI}} = \mathcal{L}_{\text{listwise-CE}} + \alpha\mathcal{L}_{\text{BCE}} + \lambda\max\!\big(0,\, m(I_{\text{dist}}, b^-) - \operatorname{sg}(m(I_{\text{gt}}, b^-))\big)$\\[3pt]
+        \color{UITText}-- \textbf{Hinge một phía + \code{stop\_grad}:} chỉ phạt chiều rò rỉ ($m_{\text{dist}} > m_{\text{gt}}$), giữ đúng ngữ nghĩa câu cực cấp (\textit{\lq\lq người cao nhất''}) và bất biến phép dịch (chống bẫy \code{arXiv:2611.11873}).\\
+        -- $I_{\text{dist}}$ che \textbf{vật thể thật khác} khớp diện tích $b^*$; bật LoRA \textbf{chỉ ở bước verifier} (tắt khi trả lời VQA).}
+
+    \column{0.45\textwidth}
+      \uitcard{UITSoftOrange}{\linewidth}{\scriptsize\color{UITOrange}\textbf{9 Điều kiện Reviewer 2 đã cài sẵn trong mã (\code{3ac8fa6}):}\\[3pt]
+        \color{UITText}
+        \textbf{-- 1 so sánh chính duy nhất:} \code{CMI-LoRA} (3 seeds) vs. \code{Rank-only} listwise CE ($\lambda=0$, 3 seeds) trên \code{dist - gt} ở \textbf{matched TPR}.\\[2pt]
+        \textbf{-- Chống rò rỉ ảnh tuyệt đối:} lọc bỏ mọi COCO \code{image\_id} trùng giữa \code{RefCOCOg-train} và \code{RefCOCO+/Ref-L4}.\\[2pt]
+        \textbf{-- Đánh giá OOD tập dương lớn:} V*Bench (\textbf{323 GT} + 609 sai) \& \code{Ref-L4}/Objects365; so Top-1@IoU$\ge$0.5 với \code{Qwen3-VL-2B} direct grounding; gắn nhãn riêng câu cực cấp.\\[2pt]
+        \textbf{-- Khung trung thực:} novelty thấp--trung bình, không tuyên bố sớm tăng VQA; lưu full JSONL + SHA-256 (dự kiến $\sim$2--3h Colab L4).\\[2pt]
+        \textbf{-- Bước tiếp theo (Mục 3):} sau mốc reset 22:10 của Claude, mở trục bài toán mới novelty cao hơn ngoài khung crop-and-verify.}
+  \end{columns}
+\end{frame}
+
+\end{document}
