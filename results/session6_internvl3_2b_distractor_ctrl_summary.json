@@ -1,0 +1,196 @@
+{
+  "n_neg_boxes": 609,
+  "n_neg_images": 135,
+  "n_pos_boxes": 23,
+  "n_pos_images": 19,
+  "n_nan_values": 0,
+  "peak_vram_gb_max": 9.64,
+  "mean_gt_mask_ratio": 0.00352,
+  "mean_dist_mask_ratio": 0.00356,
+  "unary": {
+    "tpr_tight": 0.8696,
+    "tpr_dual_orig": 0.913,
+    "auc_tight": 0.8784,
+    "auc_dual_orig": 0.8932,
+    "auc_drop": 0.0148,
+    "fpr_tight": 0.1182,
+    "fpr_dual_gt_mask": 0.2118,
+    "fpr_dual_dist_mask": 0.3268,
+    "fpr_dual_orig": 0.353,
+    "mean_margin_tight": -3.329,
+    "mean_margin_dual_gt_mask": -1.179,
+    "mean_margin_dual_dist_mask": -0.527,
+    "mean_margin_dual_orig": -0.467,
+    "gt_leakage_orig_minus_gt_mask": {
+      "box_level_delta_fpr": 0.1412,
+      "image_clustered_delta_fpr": 0.1582,
+      "image_clustered_delta_fpr_ci95": [
+        0.1089,
+        0.2108
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        42,
+        3,
+        90
+      ],
+      "image_level_sign_p": 0.0,
+      "image_clustered_delta_margin": 0.759,
+      "image_clustered_delta_margin_ci95": [
+        0.581,
+        0.946
+      ]
+    },
+    "pure_gt_leakage_dist_mask_minus_gt_mask": {
+      "box_level_delta_fpr": 0.1149,
+      "image_clustered_delta_fpr": 0.136,
+      "image_clustered_delta_fpr_ci95": [
+        0.0862,
+        0.1888
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        39,
+        8,
+        88
+      ],
+      "image_level_sign_p": 6e-06,
+      "image_clustered_delta_margin": 0.713,
+      "image_clustered_delta_margin_ci95": [
+        0.535,
+        0.901
+      ]
+    },
+    "blur_artifact_orig_minus_dist_mask": {
+      "box_level_delta_fpr": 0.0263,
+      "image_clustered_delta_fpr": 0.0223,
+      "image_clustered_delta_fpr_ci95": [
+        0.0104,
+        0.036
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        13,
+        0,
+        122
+      ],
+      "image_level_sign_p": 0.000244,
+      "image_clustered_delta_margin": 0.046,
+      "image_clustered_delta_margin_ci95": [
+        0.023,
+        0.072
+      ]
+    },
+    "total_dual_orig_minus_tight": {
+      "box_level_delta_fpr": 0.2348,
+      "image_clustered_delta_fpr": 0.2528,
+      "image_clustered_delta_fpr_ci95": [
+        0.194,
+        0.3134
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        65,
+        3,
+        67
+      ],
+      "image_level_sign_p": 0.0,
+      "image_clustered_delta_margin": 2.97,
+      "image_clustered_delta_margin_ci95": [
+        2.707,
+        3.234
+      ]
+    }
+  },
+  "mloc": {
+    "tpr_tight": 0.8261,
+    "tpr_dual_orig": 0.913,
+    "auc_tight": 0.9148,
+    "auc_dual_orig": 0.9195,
+    "auc_drop": 0.0047,
+    "fpr_tight": 0.0952,
+    "fpr_dual_gt_mask": 0.266,
+    "fpr_dual_dist_mask": 0.3678,
+    "fpr_dual_orig": 0.3662,
+    "mean_margin_tight": -2.262,
+    "mean_margin_dual_gt_mask": -1.194,
+    "mean_margin_dual_dist_mask": -0.794,
+    "mean_margin_dual_orig": -0.786,
+    "gt_leakage_orig_minus_gt_mask": {
+      "box_level_delta_fpr": 0.1002,
+      "image_clustered_delta_fpr": 0.0995,
+      "image_clustered_delta_fpr_ci95": [
+        0.0621,
+        0.1405
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        31,
+        3,
+        101
+      ],
+      "image_level_sign_p": 1e-06,
+      "image_clustered_delta_margin": 0.491,
+      "image_clustered_delta_margin_ci95": [
+        0.356,
+        0.638
+      ]
+    },
+    "pure_gt_leakage_dist_mask_minus_gt_mask": {
+      "box_level_delta_fpr": 0.1018,
+      "image_clustered_delta_fpr": 0.1035,
+      "image_clustered_delta_fpr_ci95": [
+        0.0657,
+        0.1444
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        32,
+        3,
+        100
+      ],
+      "image_level_sign_p": 0.0,
+      "image_clustered_delta_margin": 0.488,
+      "image_clustered_delta_margin_ci95": [
+        0.351,
+        0.639
+      ]
+    },
+    "blur_artifact_orig_minus_dist_mask": {
+      "box_level_delta_fpr": -0.0016,
+      "image_clustered_delta_fpr": -0.004,
+      "image_clustered_delta_fpr_ci95": [
+        -0.0175,
+        0.008
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        4,
+        5,
+        126
+      ],
+      "image_level_sign_p": 1.0,
+      "image_clustered_delta_margin": 0.003,
+      "image_clustered_delta_margin_ci95": [
+        -0.01,
+        0.015
+      ]
+    },
+    "total_dual_orig_minus_tight": {
+      "box_level_delta_fpr": 0.2709,
+      "image_clustered_delta_fpr": 0.2386,
+      "image_clustered_delta_fpr_ci95": [
+        0.1899,
+        0.2899
+      ],
+      "image_level_sign_counts_up_down_tie": [
+        68,
+        1,
+        66
+      ],
+      "image_level_sign_p": 0.0,
+      "image_clustered_delta_margin": 1.556,
+      "image_clustered_delta_margin_ci95": [
+        1.376,
+        1.739
+      ]
+    }
+  },
+  "model_id": "OpenGVLab/InternVL3-2B-hf",
+  "tag": "internvl3_2b",
+  "manifest": "outputs/session6/vstar_frozen_boxes.json",
+  "elapsed_s": 7447.4
+}
