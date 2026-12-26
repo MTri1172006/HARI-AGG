@@ -1,5 +1,8 @@
 \documentclass[10pt,twocolumn]{article}
 
+\newif\ifanonymous
+\anonymousfalse % Set \anonymoustrue for double-blind submission
+
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -39,88 +42,66 @@
 \newcommand{\fail}{\textcolor{Coral}{\textbf{FAIL}}}
 
 \title{\textbf{Where Do Verifiers and Crops Help or Mislead in High-Resolution VQA?}\\
-\large Causal Evidence of Dual-View Context Leakage and Preregistered Evaluation on Small VLMs}
+\large Causal Evidence of Dual-View Region-Scoping Leakage and Preregistered Evaluation on Small VLMs}
 
-\author{
-  Minh Tri Phan \\
-  \small Independent Research \quad | \quad Code, Preregistration \& Results: \url{https://github.com/MTri1172006/HARI-AGG}
-}
+\ifanonymous
+  \author{Anonymous Submission}
+\else
+  \author{
+    Minh Tri Phan \\
+    \small Independent Research \quad | \quad Code, Preregistration \& Results: \url{https://github.com/MTri1172006/HARI-AGG}
+  }
+\fi
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Training-free crop-and-zoom pipelines are widely used to adapt compact Vision-Language Models (VLMs) to high-resolution visual question answering (VQA) by proposing candidate regions, verifying them with a Yes/No VLM prompt, and answering from zoomed crops. We conduct a six-session empirical and diagnostic study on small VLMs (2B--4B parameters) to identify where verifiers and crops genuinely help versus where they mislead. Our central causal finding isolates a verifier failure mode across architectures: \textit{in Yes/No crop verification with an added boxed global view, visibility of the target outside the candidate box increases false acceptance at a fixed threshold (7/8 model--prompt settings)}. Using a matched-area real-object distractor-blur control ($0.352\%$ ground-truth vs.\ $0.356\%$ distractor masked area) on 609 disjoint wrong boxes (\code{IoU = 0}) across 135 V*Bench images, pure target-specific leakage (\code{dist\_mask} $-$ \code{gt\_mask}) raises image-clustered false positive rates by $+3.4$ to $+15.9$ percentage points across four small VLMs spanning three vision encoders (\code{Qwen3-ViT}, \code{SigLIP-SO400M}, \code{InternViT-300M}) and two LLM families (\code{Qwen}, \code{SmolLM2}), alongside a substantial format shift from the two-image boxed presentation itself. Retaining isolated tight-crop verification and adding a simple $3\times3$ fallback tile escalation (\code{HARI v3}) as a measurement instrument, we evaluate under a public pre-execution preregistration on true held-out \code{MME-RealWorld-Lite} ($n=500$, 456 unique images, 0 deviations) and \code{HR-Bench 8K} ($200\times4=800$ rows). On \code{MME-RealWorld-Lite}, \code{Qwen3-VL-2B} narrowly passes the primary endpoint ($+3.40$\,pp item-weighted, 95\% CI $[+0.20, +6.59]$; $+3.95$\,pp image-clustered, CI $[+0.55, +7.46]$, $p=0.046$) while reducing answer-stage visual tokens ($0.56\times$) at $1.66\times$ higher wall-clock latency ($3.22\to5.35$\,s). Conversely, \code{Qwen3-VL-4B} fails its joint secondary token threshold ($0.5425\times > 0.50\times$), \code{HR-8K} fails overall on \code{4B} ($+3.25$\,pp, CI $[-1.87, +8.50]$) and on \code{cross} multi-object queries, and resolution-stress scaling ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) is not established. We document four falsified hypotheses, two preregistration deviations, and full artifact limitations.
+Modular crop-and-zoom pipelines adapt compact Vision-Language Models (VLMs) to high-resolution visual question answering (VQA) by proposing candidate regions, scoring them with a Yes/No VLM verifier, and answering from zoomed crops. We present an empirical and diagnostic audit on compact VLMs (2B--4B parameters) examining where dual-view verification and cropping help versus where they fail. Our central causal finding isolates an out-of-box region-scoping failure: \textit{when a boxed global view accompanies a candidate crop, visibility of the ground-truth object outside the candidate box increases fixed-threshold false ``Yes'' acceptances on disjoint wrong boxes (\code{IoU = 0}) even when the prompt explicitly refers to ``this zoomed image'' (\code{mloc})}. Using a matched-area real-object distractor-blur control ($0.352\%$ ground-truth vs.\ $0.356\%$ distractor masked area) across 609 wrong boxes (135 \code{V*Bench} images), pure out-of-box target leakage (\code{dist\_mask} $-$ \code{gt\_mask}) raises image-clustered false positive rates under \code{mloc} by $+5.8$ to $+10.4$ percentage points in 3 of 4 small VLMs spanning three vision encoders (\code{Qwen3-ViT}, \code{SigLIP-SO400M}, \code{InternViT-300M}) and two LLM families (\code{Qwen}, \code{SmolLM2}), while \code{Qwen3-VL-4B} is non-significant ($+2.4$\,pp, $p=0.227$). Under a scope-underspecified prompt (\code{unary}, asking ``in this image''), the shift appears in all four models ($+3.4$ to $+15.9$\,pp). Neither prompt explicitly instructed the model to ignore regions outside the box; we report the shift to \code{mloc} as post-hoc relative to our preregistered cross-family addendum. Pairing isolated tight-crop verification with adaptive $3\times3$ fallback tiling (\code{HARI v3}) as a measurement instrument, we evaluate under pre-execution preregistration on true held-out \code{MME-RealWorld-Lite} ($n=500$, 456 images, 0 deviations) and a non-held-out \code{HR-Bench 8K} resolution stress test ($200\times4=800$ rows sharing questions with dev \code{4K}). On \code{MME-RealWorld-Lite}, \code{Qwen3-VL-2B} narrowly passes the primary endpoint ($+3.40$\,pp item-weighted, 95\% CI $[+0.20, +6.59]$; $+3.95$\,pp image-clustered, CI $[+0.55, +7.46]$, $p=0.046$) at $1.66\times$ higher T4 latency ($3.22\to5.35$\,s), while the incremental lift of \code{v3} over \code{v2} ($+0.80$\,pp) is not established. Conversely, \code{Qwen3-VL-4B} fails its joint secondary token threshold ($0.5425\times > 0.50\times$), \code{HR-8K} fails overall on \code{4B} ($+3.25$\,pp, CI $[-1.87, +8.50]$) and on \code{cross} queries, and 8K gain scaling ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) is not established. Without a matched-token downscaled \code{native} baseline, we make no net token-efficiency claim and document all negative results, deviations, and archival gaps verbatim.
 \end{abstract}
 
 \section{Introduction}
-High-resolution visual question answering (HR-VQA) requires localizing tiny objects or text inside 2K--8K images without saturating transformer context budgets. Two broad paradigms have emerged: end-to-end supervised visual chain-of-thought models that fine-tune a VLM to predict bounding boxes before re-encoding zoomed regions \citep{shao2024visualcot,carvalho2025cropvlm}, and modular training-free crop-and-zoom pipelines that pair a lightweight detector or saliency proposer with a frozen VLM \citep{wu2024vstar,zhang2025vicrop}. A tempting refinement in modular pipelines is to give the crop verifier global scene context---presenting both the full image with a red box around a candidate region and the zoomed crop (\textit{dual-view verification})---so the verifier can check spatial or relational cues.
+High-resolution visual question answering (HR-VQA) requires inspecting small objects or text inside 2K--8K images without saturating visual token budgets. Existing approaches span supervised visual search models trained to localize and crop iteratively \citep{wu2024vstar,shao2024visualcot,carvalho2025cropvlm} and modular training-free pipelines pairing an external detector or confidence/saliency proposer with a frozen VLM \citep{zhang2025vicrop,shen2024zoomeye}. A natural design choice in modular verification is \textit{dual-view verification}: showing the verifier both the global image with a red box around the candidate region and the zoomed crop, so the model can judge spatial or relational cues.
 
-In this work, we ask an empirical, diagnostic question rather than advocating a new cropping algorithm: \textbf{where do verifiers and crops actually help or mislead in compact (2B--4B) high-resolution VLMs?} We structure our investigation around three research questions:
+Rather than proposing a new cropping algorithm, we conduct a diagnostic study of compact (2B--4B) VLMs centered on two empirical questions:
 \begin{itemize}
-  \item \textbf{RQ1 (Verifier Causality):} Does supplying a boxed global view alongside a candidate crop improve Yes/No crop verification, or does visibility of the true target elsewhere in the global image leak into false acceptances?
-  \item \textbf{RQ2 (Dev Ceilings \& Structural Boundaries):} On development benchmarks (\code{V*Bench} and \code{HR-Bench 4K}), how much headroom exists for localization versus reasoning across model scales (\code{2B} vs.\ \code{4B}) and question types (\code{single} vs.\ \code{cross})?
-  \item \textbf{RQ3 (Preregistered Generalization \& Honest Cost):} When a minimal tight-crop pipeline (\code{HARI v3}) is locked prior to execution and evaluated on unseen held-out \code{MME-RealWorld-Lite} ($n=500$) and \code{HR-Bench 8K}, which accuracy gains survive, which endpoints fail, and what is the true trade-off between answer-stage visual tokens and end-to-end latency?
+  \item \textbf{RQ1 (Dual-View Region-Scoping Causality):} When a boxed global view accompanies a candidate crop, does visibility of the true target elsewhere in the scene inflate fixed-threshold false acceptances on wrong boxes, and how much of the inflation is target-specific versus residual dual-view inflation or prompt ambiguity?
+  \item \textbf{RQ2 (Preregistered Crop Pipeline Boundaries):} When isolated tight-crop verification is paired with a simple detector-and-tiling instrument (\code{HARI v3}), where do accuracy gains survive on dev diagnostics (\code{V*Bench}, \code{HR-4K}), true held-out evaluation (\code{MME-RealWorld-Lite}), and 8K resolution stress testing (\code{HR-8K}), and what are the real latency and architectural limits?
 \end{itemize}
 
 Our contributions are strictly empirical and diagnostic:
 \begin{enumerate}
-  \item \textbf{Matched-Area Causal Audit of Dual-View Context Leakage (Section~\ref{sec:leakage}):} Across four small VLMs spanning three vision encoders and two LLM families, we show that unmasked target visibility outside a disjoint candidate box increases fixed-threshold false acceptance in 7/8 model--prompt settings ($+3.4$ to $+15.9$\,pp image-clustered), while separating target-specific leakage from both Gaussian-blur artifacts and generic two-image format shifts.
-  \item \textbf{Dev Oracle Diagnosis (Section~\ref{sec:dev}):} On \code{V*Bench} fallback errors, ground-truth crops raise \code{direct\_attributes} accuracy to $100.0\%$ on both \code{2B} and \code{4B}, whereas \code{relative\_position} yields $+0.0$\,pp net gain on \code{2B} ($+4/-4$), pinpointing where cropping hits an intrinsic reasoning ceiling.
-  \item \textbf{Preregistered Held-Out \& 8K Stress Evaluation (Section~\ref{sec:prereg}):} We report all preregistered passes and failures verbatim (\code{P1} pass, \code{S1} token-ratio fail, \code{S2a} 2B pass / 4B fail, \code{S2b} fail, Addendum \code{A1}--\code{A3}) alongside wall-clock latency and VRAM so answer-stage token reduction is never conflated with compute savings.
-  \item \textbf{Falsified Hypotheses \& Full Transparency (Sections~\ref{sec:negative}--\ref{sec:limitations}):} We report four negative findings---relative attention tie-breaking, dual-view verification, \code{cross} coordinate-text routing, and 8K relative gain expansion---together with two logged preregistration deviations and exact data-archival limitations.
+  \item \textbf{Matched-Area Causal Audit of Dual-View Region-Scoping Leakage (Section~\ref{sec:leakage}):} We publish all four verbatim verifier prompts and separate a crop-scoped prompt (\code{mloc}: ``this zoomed image'') from an underspecified prompt (\code{unary}: ``in this image''). After exploratory discovery on \code{Qwen3-VL-2B/4B} and a preregistered frozen-box replication on \code{SmolVLM2-2.2B} and \code{InternVL3-2B}, we show that unmasked out-of-box targets inflate fixed-threshold ($\tau=0$) wrong-box FPR under \code{mloc} by $+5.8$ to $+10.4$\,pp in 3/4 VLMs (and under \code{unary} by $+3.4$ to $+15.9$\,pp in 4/4), cleanly separated from matched-area Gaussian blur artifacts.
+  \item \textbf{Unified Crop-Pipeline Diagnostic Under Preregistration (Section~\ref{sec:hari}):} We combine development Oracle diagnostics on \code{V*Bench} (separating proposal recall from ranking/verifier rejection) with pre-execution preregistered results on held-out \code{MME-RealWorld-Lite} and \code{HR-Bench 8K}, reporting every passing and failing endpoint (\code{P1}, \code{S1}, \code{S2a/b}, Addendum \code{A1}--\code{A3}) alongside measured T4 wall-clock latency and VRAM.
+  \item \textbf{Transparent Negative Results \& Limitations (Sections~\ref{sec:negative}--\ref{sec:limitations}):} We document four unconfirmed or falsified hypotheses, two logged preregistration deviations, verbatim prompt-scoping limits, missing matched-token baselines, and raw-data archival gaps.
 \end{enumerate}
 
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Crop-and-Zoom and High-Resolution VQA.}
-Native dynamic-resolution encoders \citep{bai2025qwen25vl,qwen3vl2025} still compress 4K--8K inputs under practical visual token budgets ($\sim$3.3k tokens). Supervised visual search methods train VLMs to predict crop boxes via multi-turn SFT or reinforcement learning \citep{shao2024visualcot,carvalho2025cropvlm}. Training-free alternatives rely on external detectors \citep{wu2024vstar}, internal attention or gradient saliency \citep{zhang2025vicrop,shen2025zoomeye}, uncertainty guidance \citep{kim2025uncertainty}, pixel warping \citep{thavamani2021fovea}, or mixed-resolution token compression \citep{han2026foveated,li2025idalign}. Our study does not claim a superior cropping algorithm; instead, we treat a lightweight modular detector-plus-verifier pipeline (\code{HARI}) as a controlled diagnostic instrument evaluated under preregistered criteria on \code{V*Bench} \citep{wu2024vstar}, \code{HR-Bench} \citep{wang2024hrbench}, and \code{MME-RealWorld-Lite} \citep{zhang2024mmerealworld}.
+Native dynamic-resolution encoders \citep{bai2025qwen25vl,qwen3vl2025} still compress 4K--8K inputs under practical token budgets ($\sim 3.3\text{k}$ visual tokens). Supervised visual search frameworks train VLMs to predict search targets or crop coordinates \citep{wu2024vstar,shao2024visualcot,carvalho2025cropvlm}. Training-free methods explore regions via internal attention/gradient saliency \citep{zhang2025vicrop}, hierarchical confidence-guided tree search \citep{shen2024zoomeye}, uncertainty guidance \citep{kim2025uncertainty}, pixel magnification/warping \citep{thavamani2021fovea}, mixed-resolution foveated compression \citep{han2026foveated}, or RoPE-conscious position ID remapping \citep{li2025idalign}. We do not claim a new cropping algorithm; we use a lightweight modular detector-plus-verifier pipeline (\code{HARI}) as a diagnostic instrument evaluated on \code{V*Bench} \citep{wu2024vstar}, \code{HR-Bench} \citep{wang2024hrbench}, and \code{MME-RealWorld-Lite} \citep{zhang2024mmerealworld}.
 
-\paragraph{Cross-Image Information Leakage in Multi-Image VLMs.}
-Multi-image interference has received growing attention. Most closely related to our causal audit, \textbf{FOCUS} \citep{park2025focus} identifies and names \textit{cross-image information leakage} in multi-image LVLMs and proposes a training-free noise-masking contrastive decoding remedy. Concurrent works investigate multi-image failure modes and block-diagonal visual attention masking (\textbf{MIMIC}, \citealp{das2026mimic}), delimiter token scaling \citep{lee2026delimiter}, and cross-image attention calibration (\textbf{CAPL}, \citealp{yang2026capl}). Our study complements these general multi-image analyses without claiming priority on the leakage phenomenon: we isolate how cross-image leakage manifests specifically in \textit{Yes/No crop verification} when a boxed global view is added, introduce a matched-area real-object distractor control (\code{dist\_mask} vs.\ \code{gt\_mask}) to separate target visibility from generic blur and two-image format shifts, and replicate across three vision encoder families under a preregistered protocol.
+\paragraph{Visual Prompting, Region-Scoped Binding, and Multi-Image Leakage.}
+Visual prompting studies show that VLMs respond to pixel-space region markers such as red circles \citep{shtedritski2023redcircle}, arbitrary visual overlays (\code{ViP-LLaVA}, \citealp{cai2024vipllava}), and set-of-mark labels \citep{yang2023som}, while training-free contrastive region guidance improves spatial grounding by contrasting masked and unmasked regions \citep{wan2024crg}. Yet recent diagnostic work reveals persistent binding failures: \textbf{InstaBind-Lite} \citep{xu2026instabind} documents dense same-class attribute misbinding where LVLMs copy attributes from neighboring out-of-box instances, and \textbf{Seen but Unsaid} \citep{zhang2026seen} shows that cross-image comparison in models such as \code{Qwen3-VL} is concentrated in a small subset of attention heads and that probe-direction steering underperforms targeted repair. In distinct multi-image settings, \textbf{FOCUS} \citep{park2025focus} identifies \textit{cross-image information leakage} and proposes noise-masking contrastive decoding, alongside block-diagonal visual attention masking (\textbf{MIMIC}, \citealp{das2026mimic}), delimiter token scaling \citep{lee2026delimiter}, and cross-image attention calibration (\textbf{CAPL}, \citealp{yang2026capl}). Because dual-view verification presents two views of the \textit{same} scene (a boxed global view and a zoomed crop), our finding is more accurately framed as a \textbf{region-scoping failure} (out-of-box context leakage) rather than identical to distinct-image leakage; we complement these works with a matched-area real-object distractor control and a cross-family replication spanning three vision encoders.
 
 \paragraph{Proposal Selection and Verification Diagnostics.}
-Recent analyses show that frozen or fine-tuned VLM proposal selectors often struggle with fine-grained ranking, suffer operating-point shifts toward over-rejection under hard negatives, and degrade out-of-distribution relative to native coordinate decoding \citep{ma2026proposal}. Related calibration and counterfactual region scoring methods include \code{CAST} \citep{cast2026}, \code{CABLE} \citep{cable2026}, and \code{ProCal} \citep{procal2026}. Our findings reinforce these warnings from the opposite direction: adding global context naively to a Yes/No verifier induces systematic over-acceptance at fixed threshold $0.0$ whenever the ground-truth object appears elsewhere in the global frame.
+Recent work shows that frozen or fine-tuned VLM proposal selectors struggle with fine-grained ranking, exhibit operating-point shifts toward over-rejection on hard negatives, and degrade out-of-distribution relative to native coordinate decoding \citep{ma2026proposal}; related calibration methods include \code{CAST} \citep{cast2026}, \code{CABLE} \citep{cable2026}, and \code{ProCal} \citep{procal2026}. Our audit documents the complementary failure mode: supplying a boxed global view to a Yes/No verifier induces fixed-threshold over-acceptance whenever the ground-truth object remains visible outside the candidate box.
 
 \section{Experimental Protocol and Statistical Discipline}
 \label{sec:protocol}
 
-\paragraph{Pipeline Used as Diagnostic Instrument.}
-We start from \code{HARI v2}, a training-free pipeline pairing \code{Florence-2-base} \citep{xiao2024florence2} with a compact VLM backbone (\code{Qwen3-VL-2B-Instruct} or \code{Qwen3-VL-4B-Instruct}, \code{float16}). Given question $Q$, the VLM extracts up to three target noun phrases; \code{Florence-2-base} grounds each phrase globally (early-stopping if verifier probability $p_{\text{yes}} \ge 0.99$) and on $2\times2$ overlapping tiles ($15\%$ overlap). Each candidate box is verified by the VLM via FP32 log-odds $m = z_{\text{Yes}} - z_{\text{No}}$ with trust threshold $m \ge 0.0$ ($p_{\text{yes}} \ge 0.50$). Trusted boxes are combined into a padded union crop ($1.0$\,MP budget) paired with a $0.5$\,MP global view (\code{roi\_union}); untrusted queries fall back to a near-native single image ($\sim 3.4$\,MP, $\sim 3{,}300$ visual tokens). \code{HARI v3} modifies only the fallback path: when \code{v2} fails verification, it escalates to $3\times3$ overlapping tiles (all proposals, NMS $0.70$, max 12 boxes) scored by the same tight-crop unary verifier before falling back to \code{native}.
+\paragraph{Diagnostic Pipeline (\code{HARI v2} / \code{v3}).}
+We pair \code{Florence-2-base} \citep{xiao2024florence2} with a compact VLM (\code{Qwen3-VL-2B-Instruct} or \code{Qwen3-VL-4B-Instruct}, \code{float16}). Given question $Q$, the VLM extracts up to three target noun phrases; \code{Florence-2-base} grounds each phrase globally (early-stopping if verifier $p_{\text{yes}} \ge 0.99$) and on $2\times2$ overlapping tiles ($15\%$ overlap). Each candidate box is scored by the VLM via FP32 log-odds $m = z_{\text{Yes}} - z_{\text{No}}$ with trust threshold $\tau = 0.0$ ($p_{\text{yes}} \ge 0.50$). Trusted boxes form a padded union crop ($1.0$\,MP budget) paired with a $0.5$\,MP global view (\code{roi\_union}); untrusted queries fall back to a near-native single image ($\sim 3.4$\,MP, $\sim 3{,}300$ visual tokens). \code{HARI v3} modifies only the fallback path: when \code{v2} fails verification, it escalates to $3\times3$ overlapping tiles (all proposals, NMS $0.70$, max 12 boxes) scored by the same tight-crop unary verifier before falling back to \code{native}. Compute breakdown across all experimental stages is documented in Appendix~\ref{app:roadmap}.
 
-\begin{table}[t]
-\centering
-\caption{Six-session Kaggle T4$\times$2 experimental roadmap ($14\text{h}31\text{m}/15\text{h}$ total GPU). Dev splits are strictly separated from the preregistered held-out \code{MME-RealWorld-Lite} evaluation.}
-\label{tab:roadmap}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}clllc@{}}
-\toprule
-\textbf{Sess.} & \textbf{Role} & \textbf{Dataset \& Scale} & \textbf{Primary Goal} & \textbf{GPU} \\
-\midrule
-1 & Dev & V*Bench ($n=191$, 2B) & Pool recall, attention ties & 0h39m \\
-2 & Dev & V*Bench fb (50), HR-4K & Oracle, $3\times2$ probe, \code{cross} & 1h13m \\
-3 & Dev & V*Bench (191, 2B/4B) & Leakage, Oracle, \code{v3} & 1h31m \\
-4 & Dev & V*Bench (609/604), HR-4K & \code{dist\_mask} ctrl, HR-4K & 3h13m \\
-\rowcolor{SoftTeal}
-5A & \textbf{Held-Out} & \textbf{MME-Lite} (500, 2B/4B) & Prereg.\ P1, S1 (0 dev.) & 1h22m \\
-\rowcolor{SoftBg}
-5B & Stress 8K & \textbf{HR-8K} (800 rows, 2B/4B) & Prereg.\ S2a, S2b & 2h48m \\
-\rowcolor{SoftTeal}
-6 & \textbf{Addendum} & V*Bench (609, Smol/IntVL) & Cross-family A1--A3 & 3h45m \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Dataset Roles and Preregistration.}
-Table~\ref{tab:roadmap} summarizes all six GPU sessions. Because \code{V*Bench} ($n=191$) and \code{HR-Bench 4K} ($200\text{ qids} \times 4\text{ cyclic permutations} = 800\text{ rows}$) informed the design of \code{HARI v3}, both are disclosed strictly as \textbf{development} datasets. Because \code{HR-Bench 8K} shares the exact 200 questions and parent scenes of \code{HR-Bench 4K}, we designate it a \textbf{Resolution Stress Test} rather than held-out data. Only \code{MME-RealWorld-Lite} ($n=500$ stratified across all 5 Perception domains and 456 unique images; HF revision \code{0e378f6}) serves as a \textbf{true held-out test set}: code commit \code{40bfaa4}, sample manifest \code{prereg\_mme\_500\_ids.json}, and all endpoints (\code{P1}, \code{S1}, \code{S2a/b}) were frozen in \code{PREREGISTRATION.md} prior to viewing any sample. Session 6 added a preregistered cross-family addendum (\code{306f460}) before running any non-Qwen model.
+\paragraph{Dataset Roles and Preregistration Scope.}
+Because \code{V*Bench} ($n=191$) and \code{HR-Bench 4K} ($200\text{ qids} \times 4\text{ cyclic permutations} = 800\text{ rows}$) informed \code{HARI v3}, both are disclosed strictly as \textbf{development} datasets. Because \code{HR-Bench 8K} shares the exact 200 questions and parent scenes of \code{HR-Bench 4K}, it is explicitly a \textbf{Resolution Stress Test}, not held-out data. Only \code{MME-RealWorld-Lite} ($n=500$ stratified across all 5 Perception domains and 456 unique images; HF revision \code{0e378f6}) is a \textbf{true held-out test set}: evaluation code and sample manifest \code{prereg\_mme\_500\_ids.json} were frozen at commit \code{40bfaa4}, and all \code{PREREGISTRATION.md} criteria (\code{P1}, \code{S1}, \code{S2a/b}) were frozen at commit \code{fc0b8fb} prior to viewing any \code{MME-RealWorld-Lite} sample (while \code{HR-8K} questions had already been seen via \code{HR-4K}). For the causal leakage audit, \code{Qwen3-VL-2B/4B} measurements were \textbf{exploratory}; we then committed a preregistered cross-family addendum (\code{306f460}) prior to running any non-Qwen model (\code{SmolVLM2-2.2B} and \code{InternVL3-2B}).
 
 \paragraph{Cluster-Aware Inference and Tokenizer Safety.}
-Multiple candidate boxes share the same \code{V*Bench} image, multiple questions share images in \code{MME-RealWorld-Lite} (500 items / 456 images), and \code{HR-Bench} evaluates 4 cyclic option permutations per \code{qid}. Naive box- or item-level McNemar tests violate independence. All primary confidence intervals therefore use \textbf{cluster-paired bootstrap} ($5{,}000$ resamples over \code{image\_id} or \code{qid}, \code{seed=0}) paired with an exact two-sided cluster-level sign test. For cross-family Yes/No scoring in Session 6, we compute unified FP32 log-odds $\log\sum_{t\in\{\text{"Yes"},\text{" Yes"}\}} e^{z_t} - \log\sum_{t\in\{\text{"No"},\text{" No"}\}} e^{z_t}$, resolving leading-space tokenization differences (e.g., \code{SmolVLM2} places $99.84\%$ mass on \code{" Yes"}). We enforce a pre-flight inclusion gate (0 NaNs in FP16, synthetic color-probe margin sign check, \code{yn\_prob\_mass} $\ge 0.50$, and \code{ROC-AUC}(\code{tight, unary}) $\ge 0.65$) and never compare raw logits across model families.
+Because boxes share \code{V*Bench} images, questions share \code{MME-RealWorld-Lite} images (500 items / 456 images), and \code{HR-Bench} uses 4 cyclic permutations per \code{qid}, all primary CIs use \textbf{cluster-paired bootstrap} ($5{,}000$ resamples over \code{image\_id} or \code{qid}, \code{seed=0}) paired with an exact two-sided cluster-level sign test. For cross-family Yes/No scoring, we compute unified FP32 log-odds $\log\sum_{t\in\{\text{"Yes"},\text{" Yes"}\}} e^{z_t} - \log\sum_{t\in\{\text{"No"},\text{" No"}\}} e^{z_t}$ (resolving leading-space tokenization such as \code{SmolVLM2} placing $99.84\%$ mass on \code{" Yes"}) under a pre-flight inclusion gate (0 FP16 NaNs, synthetic color-probe margin signs, \code{yn\_prob\_mass} $\ge 0.50$, and \code{ROC-AUC}(\code{tight, unary}) $\ge 0.65$) without comparing raw logits across families.
 
-\section{Core Causal Finding: Dual-View Context Leakage}
+\section{Causal Audit: Dual-View Region-Scoping Leakage}
 \label{sec:leakage}
 
 \begin{figure}[t]
@@ -173,41 +154,68 @@ Multiple candidate boxes share the same \code{V*Bench} image, multiple questions
     \node[font=\tiny,align=center,text=Slate] at (1.325,0.30) {Original global view};
   \end{scope}
 \end{tikzpicture}}
-\caption{Four-arm matched-area causal intervention on disjoint wrong boxes (\code{IoU = 0}). Candidate crops are identical across all arms; \code{dist\_mask} and \code{gt\_mask} blur equal pixel areas ($0.356\%$ vs.\ $0.352\%$) on real objects outside the red box, isolating pure target-specific leakage (\code{dist\_mask} $-$ \code{gt\_mask}).}
+\caption{Four-arm matched-area causal intervention on disjoint wrong boxes (\code{IoU = 0}). Candidate crops are identical across all arms; \code{dist\_mask} and \code{gt\_mask} blur equal pixel areas ($0.356\%$ vs.\ $0.352\%$) on real objects outside the red box, isolating out-of-box target leakage (\code{dist\_mask} $-$ \code{gt\_mask}).}
 \label{fig:causal_design}
 \end{figure}
 
-\subsection{Four-Arm Matched-Area Counterfactual Design}
-To test whether global context leaks target evidence into wrong candidate boxes, we extract a frozen set of \textbf{609 disjoint wrong candidate boxes} (\code{IoU = 0} against all ground-truth boxes even after padding) across 135 \code{V*Bench} images using the Session 4 \code{Qwen3-VL-2B} + \code{Florence-2-base} pool (and 604 boxes / 134 images for the \code{Qwen3-VL-4B} pool). Every wrong box is evaluated under four arms (Figure~\ref{fig:causal_design}): (1) \code{tight}: isolated zoomed crop only; (2) \code{dual\_gt\_mask}: boxed global image with ground-truth boxes outside the candidate Gaussian-blurred; (3) \code{dual\_dist\_mask}: boxed global image with a \textit{real non-GT object} from the detector pool blurred to match the exact GT masked pixel area ($0.356\%$ vs.\ $0.352\%$ of image area), leaving the true GT unmasked; and (4) \code{dual\_orig}: unmodified boxed global image plus crop.
+\subsection{Four-Arm Intervention and Verbatim Verifier Prompts}
+We construct a frozen set of \textbf{609 disjoint wrong candidate boxes} (\code{IoU = 0} against all ground-truth boxes even after padding) across 135 \code{V*Bench} images from the \code{Qwen3-VL-2B} + \code{Florence-2-base} proposal pool (and 604 boxes / 134 images for the \code{Qwen3-VL-4B} pool). Every box is scored under four arms (Figure~\ref{fig:causal_design}): (1) \code{tight}: isolated zoomed crop only; (2) \code{dual\_gt\_mask}: boxed global view with GT boxes outside the candidate Gaussian-blurred ($0.352\%$ mean area); (3) \code{dual\_dist\_mask}: boxed global view with a \textit{real non-GT object} from the proposal pool blurred to match the GT pixel area ($0.356\%$), leaving GT visible; and (4) \code{dual\_orig}: unmodified boxed global view plus crop. Our primary causal effect is \textbf{\code{dist\_mask} $-$ \code{gt\_mask}}, matching blur area and two-image presentation while toggling only out-of-box target visibility.
 
-We evaluate two prompts: \code{unary} (``Is there a \{phrase\} clearly visible...?'') and \code{mloc} (question-conditioned localization prompt). We use \textbf{\code{dist\_mask} $-$ \code{gt\_mask}} (not \code{orig} $-$ \code{gt\_mask}) as the primary causal effect size because both arms share identical blur area and presentation format, differing solely in whether the unboxed ground-truth object remains visible.
+\begin{table}[t]
+\centering
+\caption{Verbatim verifier prompts across all four input--prompt settings. Notice the crucial scoping asymmetry: \code{mloc} explicitly refers to ``this zoomed image'', whereas \code{unary} asks ``in this image'' without disambiguating between the two images. Neither prompt contains an explicit instruction to ignore out-of-box regions.}
+\label{tab:prompts}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lp{5.85cm}@{}}
+\toprule
+\textbf{Setting} & \textbf{Verbatim Multimodal Input \& Prompt} \\
+\midrule
+\code{tight} + \code{mloc} & \code{[img: crop]} + ``Question: \{question\}\textbackslash nDoes \textbf{this zoomed image} clearly show the specific '\{phrase\}' and visual detail needed to answer the question? Answer Yes or No.'' \\
+\addlinespace[2pt]
+\code{dual} + \code{mloc} & ``Full image (red box marks candidate region):'' \code{[img: global\_box]} ``Zoomed candidate region:'' \code{[img: crop]} + exact \code{mloc} text above. \\
+\midrule
+\code{tight} + \code{unary} & \code{[img: crop]} + ``Is there a \{phrase\} clearly visible \textbf{in this image}? Answer Yes or No.'' \\
+\addlinespace[2pt]
+\code{dual} + \code{unary} & ``Full image (red box marks candidate region):'' \code{[img: global\_box]} ``Zoomed candidate region:'' \code{[img: crop]} + exact \code{unary} text above. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Cross-Family Replication Across 4 VLMs (8 Settings)}
-Both Session 6 non-Qwen backbones passed the pre-flight inclusion gate with zero NaNs and strong tight-crop verification: \code{SmolVLM2-2.2B-Instruct} (\code{SigLIP-SO400M + Idefics3 + SmolLM2-1.7B}, 100\% non-Qwen) achieved \code{AUC\_tight} $= 0.8869$ (\code{yn\_prob\_mass} $= 1.0000$), and \code{InternVL3-2B-hf} (\code{InternViT-300M + InternVL tiling + Qwen2.5-1.5B}) achieved \code{AUC\_tight} $= 0.8784$ (\code{yn\_prob\_mass} $= 0.9999$).
+Table~\ref{tab:prompts} prints all four verbatim prompts. Auditing the exact wording reveals an essential distinction:
+\begin{itemize}
+  \item \textbf{Post-hoc foregrounding of \code{mloc}:} Although our cross-family addendum (\code{306f460}) preregistered \code{unary} for \code{A1}--\code{A3} and logged \code{mloc} as descriptive, inspecting the verbatim strings shows that \code{unary}'s phrase ``in this image'' is genuinely scope-ambiguous when two images are presented, so a ``Yes'' answer on \code{dual\_orig} under \code{unary} is not unambiguously a model error. We therefore foreground \textbf{\code{mloc}}---which explicitly refers to ``\textbf{this zoomed image}'' immediately after the ``Zoomed candidate region:'' image---as our headline diagnostic (explicitly marked post-hoc for the cross-family replication), while reporting \code{unary} separately as the underspecified-scope regime.
+  \item \textbf{No explicit negative exclusion clause:} Neither \code{mloc} nor \code{unary} explicitly told the model to ignore content outside the red box or zoomed crop; we therefore avoid claiming that leakage occurred ``despite being instructed to ignore'' outside regions.
+\end{itemize}
+
+\subsection{Cross-Family Findings Across 4 Small VLMs}
+Both non-Qwen backbones passed the pre-flight inclusion gate with zero NaNs and high tight-crop verification accuracy: \code{SmolVLM2-2.2B-Instruct} (\code{SigLIP-SO400M + Idefics3 + SmolLM2-1.7B}, 100\% non-Qwen) achieved \code{AUC\_tight} $= 0.8869$ (\code{yn\_prob\_mass} $= 1.0000$), and \code{InternVL3-2B-hf} (\code{InternViT-300M + InternVL tiling + Qwen2.5-1.5B}) achieved \code{AUC\_tight} $= 0.8784$ (\code{yn\_prob\_mass} $= 0.9999$).
 
 \begin{table*}[t]
 \centering
-\caption{Causal Dual-View Context Leakage across 4 small VLMs (3 vision encoders, 2 LLM families) and 2 prompts on disjoint wrong boxes (\code{IoU = 0}, \code{V*Bench}: 609 boxes / 135 images; 604 / 134 for \code{Qwen3-VL-4B}). Box-level FPRs are shown for the four arms; \code{orig $-$ dist} and \code{dist $-$ gt} (primary causal estimate) report image-clustered paired differences (pp), 95\% bootstrap CIs, and cluster sign-test $p$-values.}
+\caption{Causal Dual-View Region-Scoping Leakage across 4 small VLMs (3 vision encoders, 2 LLM families) on disjoint wrong boxes (\code{IoU = 0}, \code{V*Bench}: 609 boxes / 135 images; 604 / 134 for \code{Qwen3-VL-4B}). \code{Qwen3-VL} runs were exploratory; \code{SmolVLM2} and \code{InternVL3} followed the preregistered cross-family addendum (\code{306f460}, \code{unary} primary / \code{mloc} descriptive). Positive-box TPR (\code{tight}$\to$\code{orig}) comes from two distinct positive sets: $^{\dagger}$323 (\code{2B}) / 320 (\code{4B}) GT boxes in the exploratory pool; $^{\ddagger}$23 frozen proposal boxes (\code{IoU}$\ge 0.50$) in the cross-family manifest.}
 \label{tab:leakage}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}llrrrrrrrl@{}}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrrrlr@{}}
 \toprule
-\textbf{Model (Vision / LLM)} & \textbf{Prompt} & \textbf{tight} & \textbf{gt\_m} & \textbf{dist\_m} & \textbf{orig} & \textbf{orig$-$dist} & \textbf{dist$-$gt (cluster, 95\% CI)} & \textbf{Sign $p$} & \textbf{Addendum} \\
+\textbf{Model (Vision / LLM)} & \textbf{Prompt} & \textbf{tight} & \textbf{gt\_m} & \textbf{dist\_m} & \textbf{orig} & \textbf{orig$-$dist} & \textbf{dist$-$gt (cluster, 95\% CI)} & \textbf{Sign $p$} & \textbf{Status} & \textbf{TPR (t$\to$o)} \\
 \midrule
-Qwen3-VL-2B (Q3 / Q3) & unary & 11.0\% & 18.1\% & 32.7\% & 33.5\% & $+1.14$ & $\mathbf{+15.92}\;[+11.29, +20.92]$ & $<10^{-10}$ & -- \\
-Qwen3-VL-4B (Q3 / Q3) & unary & 11.6\% & 12.9\% & 17.2\% & 17.9\% & $+0.36$ & $\mathbf{+3.67}\;[+1.83, +5.80]$ & $0.00073$ & -- \\
+\multicolumn{11}{@{}l}{\textit{Crop-Scoped Prompt (\code{mloc}: ``Does this zoomed image clearly show...''; headline post-hoc)}} \\
+Qwen3-VL-2B (Q3 / Q3) & mloc & 7.2\% & 12.0\% & 17.6\% & 18.4\% & $+0.90$ & $\mathbf{+7.02}\;[+3.86, +10.49]$ & $0.00055$ & explor. & $67.5\to73.4^{\dagger}$ \\
+Qwen3-VL-4B (Q3 / Q3) & mloc & 0.8\% & 3.3\% & 4.6\% & 4.6\% & $0.00$ & $+2.36\;[0.00, +5.10]$ & $0.227$ & explor. & $32.5\to47.5^{\dagger}$ \\
 \rowcolor{SoftTeal}
-SmolVLM2-2.2B (SigLIP / Smol2) & unary & 10.0\% & 11.3\% & 14.1\% & 15.1\% & $+0.73$ & $\mathbf{+3.37}\;[+1.39, +5.52]$ & $0.00739$ & A1--A3 \pass \\
+SmolVLM2-2.2B (SigLIP / Smol2) & mloc & 4.4\% & 3.8\% & 10.0\% & 10.0\% & $-0.09$ & $\mathbf{+5.78}\;[+3.00, +8.99]$ & $1.1\times10^{-5}$ & descr. & $47.8\to39.1^{\ddagger}$ \\
 \rowcolor{SoftBg}
-InternVL3-2B (IntViT / Q2.5) & unary & 11.8\% & 21.2\% & 32.7\% & 35.3\% & $+2.23^*$ & $\mathbf{+13.60}\;[+8.62, +18.88]$ & $6\times10^{-6}$ & A1--2 \pass / A3 \fail \\
+InternVL3-2B (IntViT / Q2.5) & mloc & 9.5\% & 26.6\% & 36.8\% & 36.6\% & $-0.40$ & $\mathbf{+10.35}\;[+6.57, +14.44]$ & $<10^{-6}$ & descr. & $82.6\to91.3^{\ddagger}$ \\
 \midrule
-Qwen3-VL-2B (Q3 / Q3) & mloc & 7.2\% & 12.0\% & 17.6\% & 18.4\% & $+0.90$ & $\mathbf{+7.02}\;[+3.86, +10.49]$ & $0.00055$ & -- \\
-Qwen3-VL-4B (Q3 / Q3) & mloc & 0.8\% & 3.3\% & 4.6\% & 4.6\% & $0.00$ & $+2.36\;[0.00, +5.10]$ & $0.227$ & -- \\
+\multicolumn{11}{@{}l}{\textit{Underspecified-Scope Prompt (\code{unary}: ``clearly visible in this image?''; preregistered A1--A3 on non-Qwen)}} \\
+Qwen3-VL-2B (Q3 / Q3) & unary & 11.0\% & 18.1\% & 32.7\% & 33.5\% & $+1.14$ & $\mathbf{+15.92}\;[+11.29, +20.92]$ & $<10^{-10}$ & explor. & $77.1\to78.0^{\dagger}$ \\
+Qwen3-VL-4B (Q3 / Q3) & unary & 11.6\% & 12.9\% & 17.2\% & 17.9\% & $+0.36$ & $\mathbf{+3.67}\;[+1.83, +5.80]$ & $0.00073$ & explor. & $74.4\to73.4^{\dagger}$ \\
 \rowcolor{SoftTeal}
-SmolVLM2-2.2B (SigLIP / Smol2) & mloc & 4.4\% & 3.8\% & 10.0\% & 10.0\% & $-0.09$ & $\mathbf{+5.78}\;[+3.00, +8.99]$ & $1.1\times10^{-5}$ & descriptive \\
+SmolVLM2-2.2B (SigLIP / Smol2) & unary & 10.0\% & 11.3\% & 14.1\% & 15.1\% & $+0.73$ & $\mathbf{+3.37}\;[+1.39, +5.52]$ & $0.00739$ & A1--3 \pass & $78.3\to78.3^{\ddagger}$ \\
 \rowcolor{SoftBg}
-InternVL3-2B (IntViT / Q2.5) & mloc & 9.5\% & 26.6\% & 36.8\% & 36.6\% & $-0.40$ & $\mathbf{+10.35}\;[+6.57, +14.44]$ & $<10^{-6}$ & descriptive \\
+InternVL3-2B (IntViT / Q2.5) & unary & 11.8\% & 21.2\% & 32.7\% & 35.3\% & $+2.23^*$ & $\mathbf{+13.60}\;[+8.62, +18.88]$ & $6\times10^{-6}$ & A1--2\pass/A3\fail & $87.0\to91.3^{\ddagger}$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -217,9 +225,9 @@ InternVL3-2B (IntViT / Q2.5) & mloc & 9.5\% & 26.6\% & 36.8\% & 36.6\% & $-0.40$
 \begin{tikzpicture}
   \begin{axis}[
     ybar=1.2pt,bar width=5.2pt,
-    width=\columnwidth,height=4.4cm,
-    ymin=0,ymax=48,
-    ylabel={\scriptsize Wrong-Box FPR at $\tau=0$ (\%)},
+    width=\columnwidth,height=4.3cm,
+    ymin=0,ymax=44,
+    ylabel={\scriptsize \code{mloc} Wrong-Box FPR (\%)},
     symbolic x coords={Q3-2B,Q3-4B,Smol2,IntVL3},
     xtick=data,
     xticklabel style={font=\scriptsize},
@@ -228,35 +236,36 @@ InternVL3-2B (IntViT / Q2.5) & mloc & 9.5\% & 26.6\% & 36.8\% & 36.6\% & $-0.40$
     axis x line*=bottom,axis y line*=left,
     legend style={at={(0.5,1.03)},anchor=south,legend columns=4,draw=none,fill=none,font=\scriptsize,/tikz/every even column/.append style={column sep=4pt}}
   ]
-    \addplot[fill=Slate,draw=white] coordinates {(Q3-2B,11.0) (Q3-4B,11.6) (Smol2,10.0) (IntVL3,11.8)};
-    \addplot[fill=Teal,draw=white] coordinates {(Q3-2B,18.1) (Q3-4B,12.9) (Smol2,11.3) (IntVL3,21.2)};
-    \addplot[fill=Amber,draw=white] coordinates {(Q3-2B,32.7) (Q3-4B,17.2) (Smol2,14.1) (IntVL3,32.7)};
-    \addplot[fill=Coral,draw=white] coordinates {(Q3-2B,33.5) (Q3-4B,17.9) (Smol2,15.1) (IntVL3,35.3)};
+    \addplot[fill=Slate,draw=white] coordinates {(Q3-2B,7.2) (Q3-4B,0.8) (Smol2,4.4) (IntVL3,9.5)};
+    \addplot[fill=Teal,draw=white] coordinates {(Q3-2B,12.0) (Q3-4B,3.3) (Smol2,3.8) (IntVL3,26.6)};
+    \addplot[fill=Amber,draw=white] coordinates {(Q3-2B,17.6) (Q3-4B,4.6) (Smol2,10.0) (IntVL3,36.8)};
+    \addplot[fill=Coral,draw=white] coordinates {(Q3-2B,18.4) (Q3-4B,4.6) (Smol2,10.0) (IntVL3,36.6)};
     \legend{\code{tight},\code{gt\_mask},\code{dist\_mask},\code{dual\_orig}}
   \end{axis}
 \end{tikzpicture}
-\caption{Unary-prompt false positive rate on disjoint wrong boxes (\code{IoU = 0}) across all four VLMs. Blurring a matched-area distractor (\code{dist\_mask}) preserves nearly the entire FPR inflation of \code{dual\_orig}, whereas blurring the ground-truth object (\code{gt\_mask}) removes $+3.4$ to $+15.9$\,pp of false acceptances.}
+\caption{Wrong-box FPR at $\tau=0$ under the crop-scoped \code{mloc} prompt (``Does this zoomed image clearly show...''). Blurring a matched-area distractor (\code{dist\_mask}) preserves virtually the entire FPR of \code{dual\_orig}, whereas blurring the out-of-box ground-truth target (\code{gt\_mask}) removes $+5.8$ to $+10.4$\,pp of false acceptances in 3/4 VLMs.}
 \label{fig:leakage_bars}
 \end{figure}
 
-Table~\ref{tab:leakage} and Figure~\ref{fig:leakage_bars} summarize the complete cross-family audit. Four findings warrant careful, disciplined interpretation:
+Table~\ref{tab:leakage} and Figure~\ref{fig:leakage_bars} reveal four disciplined findings:
 \begin{enumerate}
-  \item \textbf{Consistent target-specific leakage in 7/8 settings:} Image-clustered \code{dist $-$ gt} is statistically significant in 7 of 8 model--prompt combinations ($p \le 0.0074$), failing significance only on \code{Qwen3-VL-4B mloc} ($+2.36$\,pp, $p=0.227$). Crucially, \code{SmolVLM2-2.2B}---which shares neither vision encoder nor LLM with Qwen---exhibits $+3.37$\,pp leakage on \code{unary} ($p=0.0074$) and $+5.78$\,pp on \code{mloc} ($3.8\% \to 10.0\%$, $p=1.1\times10^{-5}$) with near-zero blur artifact (\code{orig $-$ dist} $= -0.09$\,pp).
-  \item \textbf{Two simultaneous mechanisms (target visibility vs.\ two-image format):} Computing box-level ratios, pure target leakage (\code{dist $-$ gt}) accounts for $35\%$--$112\%$ of total inflation (\code{orig $-$ tight}); on \code{InternVL3 mloc}, for instance, \code{dist $-$ gt} explains $\sim 38\%$ ($+10.2$\,pp box-level), while a larger shift ($9.5\% \to 26.6\%$) already appears under \code{gt\_mask} due to the two-image boxed format itself. Both components must be distinguished rather than attributing all FPR inflation to object leakage.
-  \item \textbf{Blur-artifact specificity:} On 7/8 settings \code{orig $-$ dist} is indistinguishable from zero ($-0.40$ to $+1.14$\,pp, $p \ge 0.125$). On \code{InternVL3 unary}, a small residual artifact appears ($+2.23$\,pp, $p=0.00024$), yet remains $6\times$ smaller than pure GT leakage ($+13.60$\,pp, Addendum \code{A2} \pass).
-  \item \textbf{Fixed-threshold effect vs.\ rank ordering and downstream impact:} While ROC-AUC declines under \code{dual\_orig} on \code{Qwen3-VL-2B} ($0.860 \to 0.794$), \code{Qwen3-VL-4B} ($0.844 \to 0.799$), and \code{SmolVLM2} ($0.887 \to 0.881$, \code{A3} \pass), \code{InternVL3} fails \code{A3} ($0.878 \to 0.893$ on a coarse $n_{\text{pos}}=23$ positive set where TPR rose by one item $20 \to 21/23$) despite FPR jumping $11.8\% \to 35.3\%$. Accordingly, our evidence establishes \textbf{fixed-threshold ($\tau=0.0$) false acceptance inflation} rather than universal ranking collapse, and does not rule out post-hoc threshold recalibration on \code{InternVL3}. Furthermore, while dual-view verification degrades \code{routed\_gt\_hit} on \code{V*Bench} ($91.6\% \to 85.9\%$ on \code{2B}; $94.4\% \to 91.6\%$ on \code{4B}), final \code{V*Bench} answer accuracy on \code{4B} shifted by only $-1$ sample because global context partially rescues wrong crops during answering.
+  \item \textbf{Leakage persists under crop-scoped \code{mloc} in 3/4 VLMs:} Even when asked specifically about ``this zoomed image'', image-clustered \code{dist $-$ gt} is $+7.02$\,pp on \code{Qwen3-VL-2B} ($p=0.00055$), $+5.78$\,pp on \code{SmolVLM2-2.2B} ($p=1.1\times10^{-5}$; sharing neither vision encoder nor LLM with Qwen), and $+10.35$\,pp on \code{InternVL3-2B} ($p<10^{-6}$), while \code{Qwen3-VL-4B} shows a non-significant $+2.36$\,pp shift ($p=0.227$). Under the underspecified-scope \code{unary} prompt, \code{dist $-$ gt} is positive across all four models ($+3.37$ to $+15.92$\,pp, $p \le 0.0074$).
+  \item \textbf{Target-specific leakage vs.\ residual dual-view inflation:} We term \code{gt\_mask $-$ tight} \textit{residual dual-view inflation} because it aggregates two-image presentation shifts, any unannotated same-class objects outside the GT box, and residual masking artifacts. On \code{InternVL3 mloc}, \code{dist $-$ gt} ($+10.2$\,pp box-level) accounts for $\sim 38\%$ of total inflation (\code{orig $-$ tight}), whereas residual dual-view inflation already lifts FPR from $9.5\% \to 26.6\%$; on \code{SmolVLM2 mloc}, conversely, \code{gt\_mask} slightly lowers FPR ($4.4\% \to 3.8\%$), so out-of-box target visibility drives essentially the entire jump to $10.0\%$.
+  \item \textbf{Blur-artifact specificity:} On 7/8 settings \code{orig $-$ dist} is indistinguishable from zero ($-0.40$ to $+1.14$\,pp, $p \ge 0.125$). On \code{InternVL3 unary}, a residual blur difference appears ($+2.23$\,pp, $p=0.00024$) but remains $6\times$ smaller than pure GT leakage ($+13.60$\,pp, \code{A2} \pass).
+  \item \textbf{Fixed-threshold inflation vs.\ ranking and downstream rescue:} Keeping the two positive-box protocols strictly separate: on the exploratory \code{V*Bench} pool ($n_{\text{pos}}=323/320$, $n_{\text{neg}}=789/783$), ROC-AUC drops under \code{dual\_orig} on both \code{Qwen3-VL-2B} (\code{unary} $0.860\to0.794$; \code{mloc} $0.869\to0.805$) and \code{Qwen3-VL-4B} (\code{unary} $0.844\to0.799$; \code{mloc} $0.843\to0.823$). On the frozen cross-family manifest ($n_{\text{pos}}=23$, $n_{\text{neg}}=609$), \code{SmolVLM2} declines slightly (\code{unary} $0.887\to0.881$, \code{A3} \pass; \code{mloc} $0.794\to0.783$, with \code{mloc} TPR dropping $47.8\%\to39.1\%$), whereas \code{InternVL3} fails \code{A3} (\code{unary} $0.878\to0.893$; \code{mloc} $0.915\to0.920$) as positive TPR rose by 1--2 boxes ($20\to21/23$ and $19\to21/23$) alongside a large FPR surge ($11.8\%\to35.3\%$; $9.5\%\to36.6\%$). Thus, our data establish \textbf{fixed-threshold ($\tau=0$) false acceptance inflation} rather than universal ranking collapse, and do not rule out operating-point recalibration on \code{InternVL3}. Downstream on \code{V*Bench}, dual-view verification degrades \code{routed\_gt\_hit} ($91.6\%\to85.9\%$ on \code{2B}; $94.4\%\to91.6\%$ on \code{4B}), yet final \code{4B} accuracy shifts by only $-1$ item because the global image during answering partially compensates for wrong crops.
 \end{enumerate}
 
-\section{Development Diagnostic: Fallback Oracle and \code{HARI v3}}
-\label{sec:dev}
+\section{Crop-Pipeline Diagnostic: Dev Oracle and Preregistered Evaluation}
+\label{sec:hari}
 
-To understand where localization versus reasoning limits crop-and-zoom pipelines on \code{V*Bench} (dev, $n=191$), we replace \code{HARI v2}'s fallback cases ($n=50$ on \code{2B}; $n=52$ on \code{4B}) with ground-truth union crops (Table~\ref{tab:dev_vstar}). Two asymmetric bottlenecks emerge:
+\subsection{Development Oracle and \code{HARI v3} on \code{V*Bench}}
+Replacing \code{HARI v2} fallback items ($n=50$ on \code{2B}; $n=52$ on \code{4B}) on dev \code{V*Bench} ($n=191$) with ground-truth union crops isolates two asymmetric bottlenecks (Table~\ref{tab:dev_vstar}):
 \begin{itemize}
-  \item \textbf{\code{direct\_attributes} is purely localization-limited:} Supplying the ground-truth box on fallback items raises accuracy from $58.6\% \to 100.0\%$ on \code{2B} ($29/29$, $+12/-0$, $p=0.00049$) and from $65.4\% \to 100.0\%$ on \code{4B} ($26/26$, $+9/-0$, $p=0.00391$). Moreover, $39/50$ ($78\%$) of \code{2B} fallback cases had zero GT hit in \code{v2}'s top-1 proposal, showing that \code{Florence-2} recall at $2\times2$ tiling---not verifier strictness---was the primary barrier.
-  \item \textbf{\code{relative\_position} hits a reasoning ceiling:} Even with ground-truth union crops, \code{2B} achieves $+0.0$\,pp net gain ($71.4\% \to 71.4\%$, $+4/-4$, $p=1.0$), matching \code{native}; \code{4B} shows a non-significant rise ($73.1\% \to 88.5\%$, $+6/-2$, $p=0.289$).
+  \item \textbf{\code{direct\_attributes} is strongly localization-limited on fallback items:} GT boxes raise fallback accuracy from $58.6\% \to 100.0\%$ on \code{2B} ($29/29$, $+12/-0$, $p=0.00049$) and $65.4\% \to 100.0\%$ on \code{4B} ($26/26$, $+9/-0$, $p=0.00391$). On \code{2B}'s 50 fallback items, while $39/50$ ($78\%$) missed GT in \code{v2}'s top-1 proposal, diagnostic pool inspection shows $21/50$ ($42\%$) still contained a GT box somewhere in the $2\times2$ pool (\code{pool\_gt\_hit} $=0.42$) and $29/50$ ($58\%$) missed GT in the pool entirely---indicating that both $2\times2$ proposal recall ($29/50$) and candidate ranking or tight-crop verifier rejection ($21/50$) contributed.
+  \item \textbf{\code{relative\_position} shows no net gain on \code{2B}:} Even with GT union crops, \code{2B} shows $+0.0$\,pp net change ($71.4\% \to 71.4\%$, $+4/-4$, $p=1.0$, $n=21$), whereas \code{4B} increases by $+15.4$\,pp ($73.1\% \to 88.5\%$, $+6/-2$, $p=0.289$, $n=26$).
 \end{itemize}
 
-Guided by Section~\ref{sec:leakage} (keeping tight-crop unary verification) and the \code{direct\_attributes} recall gap, we locked \code{HARI v3} ($3\times3$ overlapping tile escalation strictly on \code{v2} fallbacks). On dev \code{V*Bench}, \code{HARI v3} improves over \code{v2} from $84.8\% \to 89.0\%$ on \code{2B} ($+9/-1$, $p=0.0215$) and $88.0\% \to 90.6\%$ on \code{4B} ($+5/-0$, $p=0.0625$), closing most of the gap to the fallback Oracle ($91.1\%$ / $94.8\%$).
+Retaining tight-crop unary verification (which excludes the global frame by construction) and escalating \code{v2} fallbacks to $3\times3$ tiles (\code{HARI v3}) lifts dev \code{V*Bench} over \code{v2} from $84.8\% \to 89.0\%$ on \code{2B} ($+9/-1$, $p=0.0215$; closing $8/12 = 67\%$ of the fallback Oracle gap) and $88.0\% \to 90.6\%$ on \code{4B} ($+5/-0$, $p=0.0625$; closing $5/13 = 38\%$ of the gap).
 
 \begin{table}[t]
 \centering
@@ -279,14 +288,12 @@ Qwen3-VL-4B Overall ($n=191$) & 83.77\% & 87.96\% & 90.58\% & 94.76\% \\
 \end{tabular}
 \end{table}
 
-\section{Preregistered Evaluation: Held-Out MME-Lite and HR-Bench 8K}
-\label{sec:prereg}
-
-Table~\ref{tab:scorecard} records every preregistered endpoint verbatim alongside its outcome, and Table~\ref{tab:cost} places answer-stage visual tokens side by side with measured T4 latency and VRAM.
+\subsection{Preregistered Held-Out \code{MME-RealWorld-Lite} and \code{HR-Bench 8K}}
+Table~\ref{tab:scorecard} reports every preregistered endpoint verbatim, and Table~\ref{tab:cost} pairs accuracy with answer-stage visual token counts, T4 wall-clock latency, and peak VRAM.
 
 \begin{table*}[t]
 \centering
-\caption{Complete Preregistration Scorecard (\code{PREREGISTRATION.md}). All criteria were committed to GitHub prior to running Session 5 (\code{40bfaa4}) and Session 6 (\code{306f460}).}
+\caption{Complete Preregistration Scorecard (\code{PREREGISTRATION.md}). Evaluation code/manifest were frozen at \code{40bfaa4}, endpoint criteria at \code{fc0b8fb} (prior to viewing any \code{MME-RealWorld-Lite} sample; \code{HR-8K} shares questions with dev \code{HR-4K}), and cross-family leakage endpoints at \code{306f460}.}
 \label{tab:scorecard}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -294,49 +301,47 @@ Table~\ref{tab:scorecard} records every preregistered endpoint verbatim alongsid
 \toprule
 \textbf{Endpoint} & \textbf{Dataset \& Model} & \textbf{Locked Criterion} & \textbf{Observed Result} & \textbf{Verdict} \\
 \midrule
-\textbf{P1 (Primary)} & MME-500 (2B) & Image-cluster $\text{CI}_{\text{lo}} > 0$ & $+3.95$\,pp $[+0.55, +7.46]$ (item $+3.40$ $[+0.20, +6.59]$) & \pass \\
-\textbf{S1} & MME-500 (4B) & $\text{CI}_{\text{lo}} > -3.0$\,pp \textbf{and} tok $\le 0.50\times$ & Acc $+2.14$ $[-1.59, +5.76]$ (\pass); ans-tok $0.5425\times$ (\fail) & \fail \\
-\textbf{S2a} & HR-8K (2B / 4B) & \code{qid}-cluster $\text{CI}_{\text{lo}} > 0$ & 2B $+6.50$ $[+1.87, +11.25]$; 4B $+3.25$ $[-1.87, +8.50]$ & 2B \pass / 4B \fail \\
-\textbf{S2b} & HR-8K vs.\ 4K & $\Delta_{8\text{K}} > \Delta_{4\text{K}}$ (paired) & 2B $0.00$\,pp; 4B $+2.62$\,pp (approx.\ $[-4.24, +9.48]$, Dev.\ \#2) & \fail \\
-\textbf{Add.\ A1--A2} & V*Bench (Smol/IntVL) & \code{dist$-$gt} $>0$ \& $>$ \code{orig$-$dist} & Smol $+3.37$ ($p=0.0074$); IntVL $+13.60$ ($p=6\times10^{-6}$) & \pass\ (2/2) \\
-\textbf{Add.\ A3} & V*Bench (Smol/IntVL) & $\text{AUC}_{\text{dual}} < \text{AUC}_{\text{tight}}$ ($n_{\text{pos}}=23$) & Smol $0.887\to0.881$; IntVL $0.878\to0.893$ & Smol \pass / IntVL \fail \\
+\textbf{P1 (Primary)} & MME-500 (2B, held-out) & Image-cluster $\text{CI}_{\text{lo}} > 0$ & $+3.95$\,pp $[+0.55, +7.46]$ (item $+3.40$ $[+0.20, +6.59]$) & \pass \\
+\textbf{S1} & MME-500 (4B, held-out) & $\text{CI}_{\text{lo}} > -3.0$\,pp \textbf{and} tok $\le 0.50\times$ & Acc $+2.14$ $[-1.59, +5.76]$ (\pass); ans-tok $0.5425\times$ (\fail) & \fail \\
+\textbf{S2a} & HR-8K (2B / 4B, stress) & \code{qid}-cluster $\text{CI}_{\text{lo}} > 0$ & 2B $+6.50$ $[+1.87, +11.25]$; 4B $+3.25$ $[-1.87, +8.50]$ & 2B \pass / 4B \fail \\
+\textbf{S2b} & HR-8K vs.\ 4K (stress) & $\Delta_{8\text{K}} > \Delta_{4\text{K}}$ (paired) & 2B $0.00$\,pp; 4B $+2.62$\,pp (approx.\ $[-4.24, +9.48]$, Dev.\ \#2) & \fail \\
+\textbf{Add.\ A1--A2} & V*Bench (Smol/IntVL, \code{unary}) & \code{dist$-$gt} $>0$ \& $>$ \code{orig$-$dist} & Smol $+3.37$ ($p=0.0074$); IntVL $+13.60$ ($p=6\times10^{-6}$) & \pass\ (2/2) \\
+\textbf{Add.\ A3} & V*Bench (Smol/IntVL, \code{unary}) & $\text{AUC}_{\text{dual}} < \text{AUC}_{\text{tight}}$ ($n_{\text{pos}}=23$) & Smol $0.887\to0.881$; IntVL $0.878\to0.893$ & Smol \pass / IntVL \fail \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\caption{Accuracy, answer-stage visual tokens (\code{v3} vs.\ \code{native}), end-to-end T4 latency, and peak VRAM across all benchmarks. Answer-stage token counts exclude \code{Florence-2} and verifier passes, so we do not claim overall compute savings.}
+\caption{Accuracy, answer-stage visual tokens (\code{v3} vs.\ \code{native}), measured T4 wall-clock latency, and peak VRAM. Answer-stage token counts exclude \code{Florence-2} and verifier passes, and no matched-token downscaled \code{native} baseline was evaluated; we therefore make no claim of net compute or token efficiency.}
 \label{tab:cost}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
-\textbf{Benchmark (Role)} & \textbf{Model} & \textbf{Native Acc} & \textbf{HARI v3 Acc} & \textbf{Ans-Stage Vis.\ Tokens (v3 / nat)} & \textbf{T4 Latency (nat $\to$ v3)} & \textbf{Peak VRAM} \\
+\textbf{Benchmark (Role)} & \textbf{Model} & \textbf{Native Acc} & \textbf{HARI v3 Acc} & \textbf{Ans-Stage Vis.\ Tokens (v3 / nat)} & \textbf{T4 Latency (s/item)} & \textbf{Peak VRAM} \\
 \midrule
-V*Bench (dev) & Qwen3-VL-2B / 4B & 74.4\% / 83.8\% & 89.0\% / 90.6\% & 1089 / 1145 vs.\ 3246 ($0.34$--$0.35\times$) & v2$\to$v3: 3.3$\to$4.1s / 4.9$\to$5.9s & 6.9 / 13.4 GB \\
+V*Bench (dev) & Qwen3-VL-2B / 4B & 74.4\% / 83.8\% & 89.0\% / 90.6\% & 1089 / 1145 vs.\ 3246 ($0.34$--$0.35\times$) & v2$\to$v3: 3.3$\to$4.1 / 4.9$\to$5.9 & 6.9 / 13.4 GB \\
 HR-4K (dev) & Qwen3-VL-2B / 4B & 68.3\% / 73.9\% & 74.8\% / 74.5\% & 1385 / 1386 vs.\ 3251 ($0.43\times$) & -- & 6.9 / 13.4 GB \\
 \rowcolor{SoftTeal}
-MME-500 (held-out) & Qwen3-VL-2B / 4B & 47.8\% / 50.0\% & 51.2\% / 51.8\% & \textbf{1438 / 1398 vs.\ 2577 ($0.56 / 0.54\times$)} & \textbf{3.22$\to$5.35s ($1.66\times$) / 5.69$\to$5.70s ($1.00\times$)} & 6.9 / 13.4 GB \\
+MME-500 (held-out) & Qwen3-VL-2B / 4B & 47.8\% / 50.0\% & 51.2\% / 51.8\% & 1438 / 1398 vs.\ 2577 ($0.56 / 0.54\times$) & \textbf{nat$\to$v3: 3.22$\to$5.35 / 5.69$\to$5.70} & 6.9 / 13.4 GB \\
 HR-8K (stress) & Qwen3-VL-2B / 4B & 62.3\% / 67.1\% & 68.8\% / 70.4\% & 1466 / 1452 vs.\ 3305 ($0.44\times$) & -- & 6.9 / 13.4 GB \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{True Held-Out \code{MME-RealWorld-Lite} ($n=500$, 0 Deviations)}
-\paragraph{Primary Endpoint \code{P1} (\code{Qwen3-VL-2B}):} \pass\ (narrow). Accuracy rises from $47.80\%$ (\code{native}) $\to 50.40\%$ (\code{v2}) $\to 51.20\%$ (\code{v3}). Reporting both estimands transparently: item-weighted $+3.40$\,pp (95\% CI $[+0.20\%, +6.59\%]$) and image-clustered $+3.95$\,pp (95\% CI $[+0.55\%, +7.46\%]$, 41 images improved vs.\ 24 worsened, sign $p=0.0464$). Answer-stage visual tokens drop from $2{,}577$ to $1{,}438$ ($0.558\times$), but end-to-end T4 latency increases by $1.66\times$ ($3.22\text{s} \to 5.35\text{s}$) due to detector and verifier overhead.
+\paragraph{True Held-Out \code{MME-RealWorld-Lite} ($n=500$, 0 Deviations).}
+On \textbf{Primary Endpoint \code{P1}} (\code{Qwen3-VL-2B}), accuracy rises from $47.80\%$ (\code{native}) $\to 50.40\%$ (\code{v2}) $\to 51.20\%$ (\code{v3}): item-weighted $+3.40$\,pp (95\% CI $[+0.20\%, +6.59\%]$) and image-clustered $+3.95$\,pp (95\% CI $[+0.55\%, +7.46\%]$; 41 images improved vs.\ 24 worsened, 391 tied, cluster sign $p=0.0464$, numerically matching item-level counts because only two multi-item images had any discordance, each on one item). \code{P1} narrowly passes, but end-to-end T4 latency rises $1.66\times$ ($3.22\to5.35$\,s) and \code{v3} over \code{v2} ($+0.80$\,pp item / $+0.88$\,pp cluster, 8W/4L, $p=0.388$) is not statistically established. On \textbf{Secondary Endpoint \code{S1}} (\code{Qwen3-VL-4B}), accuracy satisfies non-inferiority ($50.00\% \to 51.00\% \to 51.80\%$; item $+1.80$\,pp, image-clustered $+2.14$\,pp, $\text{CI}_{\text{lo}} = -1.59\% > -3.0\%$, latency $5.69\to5.70$\,s), but mean routed answer-stage tokens reach $1{,}398 / 2{,}577 = 0.5425\times$, failing the locked $\le 0.50\times$ cutoff.
 
-\paragraph{Secondary Endpoint \code{S1} (\code{Qwen3-VL-4B}):} \fail\ on the joint threshold. Accuracy satisfies non-inferiority ($50.00\% \to 51.00\% \to 51.80\%$; item $+1.80$\,pp, image-clustered $+2.14$\,pp, $\text{CI}_{\text{lo}} = -1.59\% > -3.0\%$) with latency parity ($5.69\text{s} \to 5.70\text{s}$), but mean routed answer-stage tokens reach $1{,}398 / 2{,}577 = 0.5425\times$, missing the locked $\le 0.50\times$ cutoff.
+Reporting both estimands consistently for exploratory subgroups: on \code{Monitoring} (\code{2B}), accuracy shifts from $29.6\% \to 38.5\%$ (item $+8.9$\,pp; image-clustered $+11.7$\,pp, $p=0.0118$, failing Bonferroni $\alpha/10=0.005$); on \code{Autonomous Driving} (\code{4B}), $35.1\% \to 40.9\%$ (item $+5.8$\,pp; image-clustered $+6.2$\,pp, CI $[0.0, +12.4]$, $p=0.064$); whereas \code{4B} shows noisy slight declines on \code{OCR} ($88.6\% \to 84.8\%$, item/cluster $-3.8$\,pp, 7W/11L) and \code{Diagram \& Table} ($83.3\% \to 81.0\%$, $-2.4$\,pp, 3W/4L). Comparing \code{2B+v3} against \code{4B native} yields item $+1.20$\,pp / image-clustered $+1.54$\,pp (CI $[-3.07, +6.03]$) on \code{MME-500} and $+1.63$\,pp (CI $[-3.62, +6.88]$) on \code{HR-8K}: no significant difference is detected (both CIs span 0), and non-inferiority within $-3.0$\,pp is likewise not established (both lower bounds fall below $-3.0$\,pp).
 
-\paragraph{Cautious Subgroup \& Cross-Scale Reading:} Across both scales, the incremental lift of \code{v3} over \code{v2} is modest and not statistically established ($+0.80$\,pp; \code{2B} 8W/4L, \code{4B} 9W/5L). Exploratory domain breakdowns show the largest nominal gain on \code{Monitoring} (\code{2B} $29.6\% \to 38.5\%$, image-clustered $+11.7$\,pp, $p=0.0118$, which does not survive Bonferroni correction over 10 domain comparisons $\alpha/10=0.005$) and \code{Autonomous Driving} on \code{4B} ($35.1\% \to 40.9\%$, $+5.8$\,pp), whereas \code{4B} shows noisy slight drops on \code{OCR} ($88.6\% \to 84.8\%$, 7W/11L) and \code{Diagram \& Table} ($83.3\% \to 81.0\%$, $-1$ item). Comparing \code{2B+v3} against \code{4B native} yields $+1.54$\,pp (CI $[-3.07, +6.03]$) on \code{MME-500} and $+1.63$\,pp (CI $[-3.62, +6.88]$) on \code{HR-8K}---which we report strictly as \textit{no difference detected}, since both lower bounds fall below $-3.0$\,pp.
-
-\subsection{Resolution Stress Test: \code{HR-Bench 4K} $\to$ \code{8K}}
+\paragraph{Resolution Stress Test: \code{HR-Bench 4K} $\to$ \code{8K}.}
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
   \begin{axis}[
     ybar=1.0pt,bar width=5.5pt,
-    width=\columnwidth,height=4.3cm,
+    width=\columnwidth,height=4.2cm,
     ymin=48,ymax=96,
     ylabel={\scriptsize 4-Cycle Accuracy (\%)},
     symbolic x coords={2B-Ov,2B-Sgl,2B-Crs,4B-Ov,4B-Sgl,4B-Crs},
@@ -354,38 +359,71 @@ HR-8K (stress) & Qwen3-VL-2B / 4B & 62.3\% / 67.1\% & 68.8\% / 70.4\% & 1466 / 1
     \legend{Native (8K),\code{v2\_union},\code{v3\_union}}
   \end{axis}
 \end{tikzpicture}
-\caption{Resolution stress test on \code{HR-Bench 8K} ($200\text{ qids}\times 4\text{ cycles} = 800\text{ rows}$). Gains concentrate strongly on single-object queries (\code{Sgl}: $+9.50$\,pp on 2B, $+9.75$\,pp on 4B), whereas \code{4B} cross-object (\code{Crs}) accuracy stays below \code{native}.}
+\caption{Resolution stress test on \code{HR-Bench 8K} ($200\text{ qids}\times 4\text{ cycles} = 800\text{ rows}$). Gains concentrate on single-object queries (\code{Sgl}: $+9.50$\,pp on 2B, $+9.75$\,pp on 4B), whereas \code{4B} cross-object (\code{Crs}) accuracy stays below \code{native}.}
 \label{fig:hr8k}
 \end{figure}
 
-Moving from \code{4K} to \code{8K} (Figure~\ref{fig:hr8k}), \code{native} accuracy drops by $\sim 6.0$--$6.8$\,pp on both backbones (\code{2B} $68.25\% \to 62.25\%$; \code{4B} $73.88\% \to 67.13\%$). On \code{S2a}, \code{2B} passes overall ($62.25\% \to 68.75\%$, $+6.50$\,pp, CI $[+1.87, +11.25]$, $p=0.0170$; \code{single} $+9.50$\,pp, $p=0.0046$, $0.444\times$ answer-stage tokens), while \code{4B} fails overall ($67.13\% \to 70.37\%$, $+3.25$\,pp, CI $[-1.87, +8.50]$) despite strong \code{single} gains ($71.0\% \to 80.8\%$, $+9.75$\,pp, $p=0.0125$) and a significant \code{v3} vs.\ \code{v2} lift ($+2.25$\,pp, CI $[+0.37, +4.50]$, recovering 21 \code{qid}s). On \code{4B cross}, no crop variant outperforms \code{native} at either 4K ($64.8\%$ vs.\ $62.5\%$) or 8K ($63.3\%$ vs.\ $60.0\%$). Endpoint \code{S2b} ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) fails on both scales: $\Delta_{8\text{K}} - \Delta_{4\text{K}} = 0.00$\,pp on \code{2B} ($+6.50$ vs.\ $+6.50$\,pp) and $+2.62$\,pp on \code{4B} (independent approximation CI $[-4.24, +9.48]$), plausibly because \code{Florence-2} downscales $2\times2$ tiles to $768\times768$ at 8K as well (\code{trust\_v2} drops $87.5\% \to 80.5\%/79.5\%$, recorded as a hypothesis).
+Moving from \code{4K} to \code{8K} (Figure~\ref{fig:hr8k}), \code{native} accuracy drops by $6.0$--$6.8$\,pp (\code{2B} $68.25\% \to 62.25\%$; \code{4B} $73.88\% \to 67.13\%$). On \code{S2a}, \code{2B} passes overall ($62.25\% \to 68.75\%$, $+6.50$\,pp, CI $[+1.87, +11.25]$, $p=0.0170$; \code{single} $+9.50$\,pp, $p=0.0046$), while \code{4B} fails overall ($67.13\% \to 70.37\%$, $+3.25$\,pp, CI $[-1.87, +8.50]$) despite strong \code{single} gains ($71.0\% \to 80.8\%$, $+9.75$\,pp, $p=0.0125$) and a significant \code{v3} vs.\ \code{v2} bootstrap lift ($+2.25$\,pp, CI $[+0.37, +4.50]$, switching 21 fallback \code{qid}s to trusted ROIs with 8 \code{qid}s improved vs.\ 2 worsened, sign $p=0.109$). On \code{4B cross}, no crop variant outperforms \code{native} at either 4K ($64.8\%$ vs.\ $62.5\%$) or 8K ($63.3\%$ vs.\ $60.0\%$). Endpoint \code{S2b} ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) fails on both scales ($\Delta_{8\text{K}} - \Delta_{4\text{K}} = 0.00$\,pp on \code{2B}; $+2.62$\,pp on \code{4B}, independent approximation CI $[-4.24, +9.48]$), plausibly because \code{Florence-2} downscales $2\times2$ tiles to $768\times768$ at 8K as well (\code{trust\_v2} drops $87.5\% \to 80.5\%/79.5\%$, logged as a hypothesis).
 
-\section{Falsified Hypotheses (Negative Results)}
+\section{Unconfirmed and Falsified Hypotheses}
 \label{sec:negative}
-A central output of our gated methodology is the transparent elimination of four plausible hypotheses:
+Our gated diagnostic workflow eliminated or left unconfirmed four hypotheses:
 \begin{enumerate}
-  \item \textbf{Relative Attention Tie-Breaking (\code{HARI-AAG}, Session 1):} Arbitrating tied candidate boxes using question-conditioned relative attention maps on the $0.5$\,MP global image scored only $58.3\%$ on 12 mixed ties in \code{V*Bench}, substantially underperforming both tight-crop \code{unary} ($75.0\%$) and \code{m\_loc} ($83.3\%$). We abandoned attention tie-breaking immediately.
-  \item \textbf{Dual-View / Context-Padded Verification (Sessions 2--4, 6):} Adding $2\times$ padding or a boxed global image to rescue tight-crop false negatives degraded fallback probe \code{routed\_gt\_hit} to $18$--$31\%$ and revealed the cross-family Dual-View Context Leakage documented in Section~\ref{sec:leakage}.
-  \item \textbf{Large-Union Text-Coordinate Routing (\code{crops\_text\_coords}, Sessions 2, 4, 5):} Routing large \code{cross} union boxes ($>0.29$ image area) to separate crops with textual coordinates showed no established \code{single}/\code{cross} interaction over \code{union} at either 4K (\code{2B} CI $[-0.75, +11.0]$; \code{4B} $[-3.5, +7.8]$) or 8K (\code{2B} $[-1.75, +10.8]$; \code{4B} $[-6.25, +6.25]$).
-  \item \textbf{Monotonic 8K Advantage and \code{4B cross} Gains (Sessions 4--5):} Contrary to expectation, crop advantage over \code{native} did not widen from 4K to 8K (\code{S2b} \fail), and \code{4B cross} never surpassed \code{native}.
+  \item \textbf{Relative Attention Tie-Breaking (\code{HARI-AAG}):} Failed our diagnostic gate on 12 mixed ties in \code{V*Bench}: question-conditioned relative attention on the $0.5$\,MP global view scored $58.3\%$ ($7/12$), below tight-crop \code{unary} ($75.0\%$) and \code{m\_loc} ($83.3\%$), and was abandoned.
+  \item \textbf{Dual-View and Context-Padded Verification:} In our 50-item fallback probe on \code{Qwen3-VL-2B}, \code{dual\_view} reduced \code{routed\_gt\_hit} to $18.2\%$ (\code{unary}) and $31.3\%$ (\code{mloc}) with net accuracy changes of $-3$ and $-5$ items, leading directly to the causal leakage audit (Section~\ref{sec:leakage}). By contrast, $2\times$ crop padding yielded $26.7\%$--$40.0\%$ \code{routed\_gt\_hit} with $+1$ net accuracy gain on both prompts (inconclusive rather than evidence of context leakage).
+  \item \textbf{Large-Union Text-Coordinate Routing (\code{crops\_text\_coords}):} Routing large \code{cross} union boxes ($>0.29$ area) to separate crops with textual coordinates showed no established \code{single}/\code{cross} interaction over \code{union} at 4K (\code{2B} CI $[-0.75, +11.0]$; \code{4B} $[-3.5, +7.8]$) or 8K (\code{2B} $[-1.75, +10.8]$; \code{4B} $[-6.25, +6.25]$).
+  \item \textbf{Monotonic 8K Gain Expansion (\code{S2b}) and \code{4B cross} Gains:} Crop advantage over \code{native} did not widen significantly from 4K to 8K, and \code{4B cross} remained below \code{native}.
 \end{enumerate}
 
-\section{Limitations, Deviations, and Future Mitigation}
+\section{Limitations, Deviations, and Priority Follow-Ups}
 \label{sec:limitations}
 
 \paragraph{Limitations.}
-(1) Causal Dual-View Context Leakage was measured on a frozen box pool derived from \code{V*Bench} across four compact (2B--4B) VLMs; larger ($\ge 7$B) backbones and non-\code{V*Bench} multi-instance pools remain to be tested. (2) Our audit establishes fixed-threshold ($\tau=0.0$) false acceptance inflation; whether operating-point recalibration neutralizes leakage on \code{InternVL3} (where \code{A3} failed on $n_{\text{pos}}=23$) is left open. (3) Answer-stage visual token savings ($0.34$--$0.56\times$) do not translate to wall-clock speedups on \code{2B} ($1.66\times$ slower on T4) due to detector and verifier passes. (4) \textbf{Raw Data Archival:} While per-item and per-\code{qid} compact records are archived in GitHub for Sessions 5A--5B (\code{MME-500}, \code{HR-8K}), interactive Kaggle draft sessions for Sessions 1--4 and 6 persisted summary JSONs rather than per-box JSONLs (\code{0} saved Kaggle versions); all future runs enforce raw JSONL plus SHA-256 archival.
+(1) \textbf{Explicit Exclusion Prompt Untested:} No prompt explicitly excluded content outside the box; whether such an instruction removes the effect is untested.
+(2) \textbf{Fixed-Threshold Audit Only:} Our 609-box causal audit establishes fixed-threshold ($\tau=0.0$) FPR inflation; without archived per-box margins on the full positive+negative pool, we cannot yet compute matched-TPR FPR or rule out threshold recalibration (notably on \code{InternVL3}, where \code{A3} failed on $n_{\text{pos}}=23$).
+(3) \textbf{Scale \& Benchmark Scope:} Causal leakage was measured on \code{V*Bench}-derived boxes across 2B--4B VLMs; $\ge 7$B models and denser multi-instance benchmarks remain to be tested.
+(4) \textbf{No Net Token-Efficiency Claim:} Because we did not evaluate a matched-token-budget downscaled \code{native} baseline ($\sim 1{,}440$ visual tokens on \code{MME-500}) and answer-stage tokens omit detector/verifier passes ($1.66\times$ slower on \code{2B}), we make no claim of overall compute or token efficiency.
+(5) \textbf{Raw Data Archival:} While compact per-item and per-\code{qid} records are archived for \code{MME-500} and \code{HR-8K}, earlier interactive draft runs persisted summary JSONs rather than per-box JSONLs; future runs enforce per-box JSONL + SHA-256 archival.
 
 \paragraph{Preregistration Deviations.}
-Two deviations are logged in \code{PREREGISTRATION.md}: (1) \textbf{Deviation \#1} (Session 5B, commit \code{6292032}, IO-only): streaming \code{hr\_bench\_8k.parquet} via \code{pyarrow} batches of 8 with \code{meta.json} caching to fix host-RAM OOM (\code{SIGKILL}); zero changes to models, prompts, thresholds, or scoring, and zero deviations on \code{MME-500}. (2) \textbf{Deviation \#2} (\code{S2b}): exact paired \code{qid} bootstrap between 4K and 8K could not be run because Session 4 did not save per-\code{qid} arrays; \code{S2b} is therefore recorded as \fail\ with an independent approximation CI.
+Two deviations are logged in \code{PREREGISTRATION.md}: (1) \textbf{Deviation \#1} (commit \code{6292032}, IO-only): streaming \code{hr\_bench\_8k.parquet} via \code{pyarrow} batches of 8 with \code{meta.json} caching to resolve host-RAM OOM (\code{SIGKILL}); zero changes to models, prompts, thresholds, or scoring, and zero deviations on \code{MME-500}. (2) \textbf{Deviation \#2} (\code{S2b}): exact paired \code{qid} bootstrap between 4K and 8K could not be run because per-\code{qid} 4K arrays were not archived; \code{S2b} is recorded as \fail\ with an independent approximation CI.
 
-\paragraph{Future Mitigation Direction.}
-Isolated tight-crop verification eliminates context leakage ($0\%$ global bleed) but is inherently blind to multi-instance relational queries (e.g., ``the person next to the white van''). In a separate preregistered follow-up (\code{PREREGISTRATION\_PHASE2.md}), we formulate \code{CMI-LoRA}, testing whether adding a shift-invariant one-sided causal monotonicity hinge $\max(0, m(I_{\text{dist}}, b^-) - \operatorname{sg}(m(I_{\text{gt}}, b^-)))$ to listwise-CE LoRA training suppresses matched-TPR leakage out-of-distribution beyond ranking-only LoRA without penalizing valid comparative negative evidence ($m_{\text{dist}} < m_{\text{gt}}$).
+\paragraph{Priority Follow-Ups.}
+(1) The highest-priority diagnostic follow-up is testing \code{mloc} augmented with an explicit exclusion clause (``Judge only the zoomed crop. Ignore anything elsewhere in the full image.'') on \code{Qwen3-VL-2B} across both the 609 wrong boxes and 323 GT boxes with per-box JSONL archival, enabling both matched-TPR FPR and direct adjudication of whether prompt scoping suffices. (2) A threshold-free color-copy perturbation (blurring an out-of-box same-class object vs.\ a matched-area unrelated object and measuring out-of-box color copy rate, building on \citealp{xu2026instabind}) can verify leakage independently of Yes/No thresholds. (3) Because isolated tight-crop verification excludes global context by construction and cannot resolve multi-instance relational queries, a separate preregistered follow-up (\code{PREREGISTRATION\_PHASE2.md}) tests \code{CMI-LoRA}, adding a shift-invariant one-sided causal monotonicity hinge $\max(0, m(I_{\text{dist}}, b^-) - \operatorname{sg}(m(I_{\text{gt}}, b^-)))$ to listwise-CE LoRA training to suppress matched-TPR leakage out-of-distribution beyond ranking-only LoRA.
 
 \section{Conclusion}
-Through six controlled sessions on compact VLMs, we show that adding global scene context to Yes/No crop verifiers reliably inflates fixed-threshold false acceptances when the ground-truth object remains visible outside the candidate box (7/8 model--prompt settings across three vision encoders and two LLM families), compounded by a substantial two-image format shift. Under pre-execution preregistration, simple tight-crop verification with adaptive $3\times3$ fallback escalation yields real but bounded gains---narrowly passing held-out \code{MME-RealWorld-Lite} on \code{2B} ($+3.40/+3.95$\,pp at $1.66\times$ latency) and strong single-object gains on \code{HR-8K} ($+9.5$--$9.8$\,pp), while failing joint token-budget, \code{4B} overall, \code{cross}, and 8K-scaling endpoints. Pairing causal controls with preregistration and honest reporting of negative results clarifies exactly where modular crop-and-verify pipelines help and where they mislead.
+In compact (2B--4B) VLMs, pairing a boxed global image with a zoomed candidate crop increases fixed-threshold false acceptances on disjoint wrong boxes when the true target remains visible outside the box: by $+5.8$ to $+10.4$\,pp in 3 of 4 models under a crop-scoped prompt (\code{mloc}, ``this zoomed image''), and by $+3.4$ to $+15.9$\,pp in all four models under an underspecified-scope prompt (\code{unary}, ``in this image''), alongside substantial residual dual-view inflation and without testing an explicit exclusion instruction. Under pre-execution preregistration, isolated tight-crop verification with $3\times3$ fallback escalation yields modest, bounded gains---narrowly passing held-out \code{MME-RealWorld-Lite} on \code{2B} ($+3.40/+3.95$\,pp at $1.66\times$ latency, without established \code{v3}-over-\code{v2} lift) and improving single-object \code{HR-8K} queries ($+9.5$--$9.8$\,pp), while failing joint token, \code{4B} overall, \code{cross}, and 8K-scaling endpoints. Matched-area causal controls, verbatim prompt disclosure, and preregistered reporting delineate both where modular crop-and-verify pipelines help and where they mislead.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
+
+\appendix
+\section{Experimental Compute Roadmap}
+\label{app:roadmap}
+Table~\ref{tab:roadmap} summarizes compute expenditure across the six Kaggle T4$\times$2 runs ($14\text{h}31\text{m}/15\text{h}$ total GPU), keeping exploratory development runs strictly separated from the preregistered held-out \code{MME-RealWorld-Lite} and cross-family replication runs.
+
+\begin{table}[h]
+\centering
+\caption{Six-run Kaggle T4$\times$2 compute log ($14\text{h}31\text{m}/15\text{h}$ GPU).}
+\label{tab:roadmap}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}clllc@{}}
+\toprule
+\textbf{Run} & \textbf{Role} & \textbf{Dataset \& Scale} & \textbf{Primary Goal} & \textbf{GPU} \\
+\midrule
+1 & Dev & V*Bench ($n=191$, 2B) & Pool recall, attention gate & 0h39m \\
+2 & Dev & V*Bench fb (50), HR-4K & Oracle, $3\times2$ probe, \code{cross} & 1h13m \\
+3 & Dev & V*Bench (191, 2B/4B) & Leakage, Oracle, \code{v3} & 1h31m \\
+4 & Dev & V*Bench (609/604), HR-4K & \code{dist\_mask} ctrl, HR-4K & 3h13m \\
+\rowcolor{SoftTeal}
+5A & \textbf{Held-Out} & \textbf{MME-Lite} (500, 2B/4B) & Prereg.\ P1, S1 (0 dev.) & 1h22m \\
+\rowcolor{SoftBg}
+5B & Stress 8K & \textbf{HR-8K} (800 rows, 2B/4B) & Prereg.\ S2a, S2b & 2h48m \\
+\rowcolor{SoftTeal}
+6 & \textbf{Addendum} & V*Bench (609, Smol/IntVL) & Cross-family A1--A3 & 3h45m \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}
