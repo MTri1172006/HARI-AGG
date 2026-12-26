@@ -71,3 +71,31 @@
 
 ## Deviations
 1. **2026-12-25 (`HR-Bench 8K` host-RAM OOM fix, IO-only):** During Session 5B startup on Kaggle T4×2, both `2B` workers received Linux OOM `SIGKILL (-9)` because `load_hrbench()` called `pd.read_parquet("hr_bench_8k.parquet")` (full ~3.5 GB compressed / ~10+ GB decoded base64 image column) simultaneously in the parent process and both GPU workers. Patched `load_hrbench()` in `src/datasets.py` to cache lightweight metadata in `meta.json` and stream the `image` column via `pyarrow.parquet.ParquetFile.iter_batches(batch_size=8)` only when JPEGs are missing. Zero changes to models, prompts, thresholds, sample IDs, image decoding, or scoring. `MME-RealWorld-Lite` (`n = 500`, `2B` and `4B`) completed with **zero deviations** under commit `40bfaa41e4a35933097b2b6cfc44a1e6ce58cec3`.
+
+---
+
+## Addendum (Session 6): Cross-Family Replication of Dual-View Context Leakage & Matched-Area Distractor Control
+
+- **Timestamp:** `2026-12-26` (committed prior to running any non-Qwen3-VL model on `V*Bench`)
+- **Evaluation Script:** `scripts/run_session6_cross_family_leakage.py`
+- **Objective:** Test whether the causal Dual-View Context Leakage effect (`dual_dist_mask > dual_gt_mask` on `IoU = 0` disjoint wrong candidate boxes, with matched-area real non-GT distractor-blur control) generalizes beyond the `Qwen3-VL` architecture family.
+
+### 1. Frozen Identical Box & Mask Protocol
+- Candidate boxes (`IoU == 0` disjoint wrong boxes + matched-area real non-GT Florence-2 distractor boxes) and positive boxes (`IoU >= 0.50`, used for tight-crop verifier sanity `TPR` and `ROC-AUC`) are extracted **once** using the exact Session 4 `Qwen3-VL-2B` target-phrase + `Florence-2-base` `ground_full_pool` configuration (`seed = 0`, `V*Bench`, `n = 191`) into a single frozen manifest (`vstar_frozen_boxes.json`).
+- Every cross-family VLM is scored on the **exact same frozen boxes, phrases, red-box overlays, matched-area distractor masks, and GT masks**, using the exact same `unary` and `mloc` prompts (`src/prompts.py`).
+- **Tokenizer-safe `Yes`/`No` log-odds:** Because chat templates differ in whether the assistant prefix ends with a trailing newline or colon, log-odds are computed uniformly as `logsumexp(logits[yes_ids]) - logsumexp(logits[no_ids])` over exact single-token IDs for `{"Yes", " Yes"}` vs `{"No", " No"}` in FP32.
+
+### 2. Candidate Cross-Family Models & Pre-Flight Inclusion Gate
+1. **Primary (100% non-Qwen vision + connector + LLM):** `HuggingFaceTB/SmolVLM2-2.2B-Instruct` (`SigLIP-SO400M` + `Idefics3` pixel-shuffle connector + `SmolLM2-1.7B`, `float16`).
+2. **Secondary (independent vision tower + dynamic tiling):** `OpenGVLab/InternVL3-2B-hf` (`InternViT-300M` + `InternVL` tiling + `Qwen2.5-1.5B`, `float16`).
+
+- **Mandatory Pre-Flight Inclusion Gate (evaluated BEFORE interpreting V*Bench leakage):**
+  1. Synthetic smoke test passes with zero `NaN` logits, `margin(solid_red -> "mostly red?") > 0`, `margin(solid_blue -> "mostly red?") < 0`, and combined `P(Yes or No) >= 0.50` on both synthetic probes.
+  2. Functional tight-crop verifier check: `ROC-AUC(tight, unary) >= 0.65` on `V*Bench` (`IoU >= 0.50` positive vs `IoU == 0` negative boxes).
+  - Any model failing the FP16/NaN or Yes/No smoke gate is excluded cleanly and logged verbatim without prompt tuning or post-hoc model shopping.
+
+### 3. Falsifiable Endpoints (Per Passing Model)
+- **Endpoint A1 (Causal GT-Leakage, `unary`):** On `IoU = 0` disjoint wrong boxes, `pure_gt_leakage` (`dual_dist_mask − dual_gt_mask`) has image-clustered paired bootstrap 95% CI lower bound `> 0.000` and image-level sign test `p < 0.05`.
+- **Endpoint A2 (Blur-Artifact Specificity, `unary`):** `image_clustered_delta_fpr(dual_dist_mask − dual_gt_mask) > image_clustered_delta_fpr(dual_orig − dual_dist_mask)` (leakage from unmasked GT exceeds generic blur artifact).
+- **Endpoint A3 (Verifier AUC Degradation, `unary`):** `ROC-AUC(dual_orig) < ROC-AUC(tight)`.
+- **Descriptive:** `mloc` (question-conditioned prompt) metrics across all four arms (`tight`, `dual_gt_mask`, `dual_dist_mask`, `dual_orig`), `box-level ΔFPR`, and within-model `Δmargin` (no raw logit comparisons across model families).
