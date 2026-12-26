@@ -71,6 +71,7 @@
 
 ## Deviations
 1. **2026-12-25 (`HR-Bench 8K` host-RAM OOM fix, IO-only):** During Session 5B startup on Kaggle T4×2, both `2B` workers received Linux OOM `SIGKILL (-9)` because `load_hrbench()` called `pd.read_parquet("hr_bench_8k.parquet")` (full ~3.5 GB compressed / ~10+ GB decoded base64 image column) simultaneously in the parent process and both GPU workers. Patched `load_hrbench()` in `src/datasets.py` to cache lightweight metadata in `meta.json` and stream the `image` column via `pyarrow.parquet.ParquetFile.iter_batches(batch_size=8)` only when JPEGs are missing. Zero changes to models, prompts, thresholds, sample IDs, image decoding, or scoring. `MME-RealWorld-Lite` (`n = 500`, `2B` and `4B`) completed with **zero deviations** under commit `40bfaa41e4a35933097b2b6cfc44a1e6ce58cec3`.
+2. **2026-12-26 (`S2b` paired test unavailability):** Endpoint `S2b` (`Δ8K − Δ4K`) is recorded as **not established (FAIL)** on both `2B` (`0.00 pp`) and `4B` (`+2.62 pp`). The exact paired `qid`-level bootstrap between `HR-4K` and `HR-8K` could not be computed because Session 4 (`session4_qwen3_{2b,4b}_hr4k_summary.json`) did not persist per-`qid` accuracy arrays; the reported independent-cluster `CI` (`2B: [-6.33%, +6.33%]`, `4B: [-4.24%, +9.48%]`) is an approximation only.
 
 ---
 
