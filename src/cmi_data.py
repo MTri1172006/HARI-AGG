@@ -183,9 +183,14 @@ def build_counterfactual_views(
     crop_min_pixels: int = 50176,
     blur_radius_frac: float = 0.025,
     blur_radius_min: float = 12.0,
+    precomputed_blurred: Optional[Image.Image] = None,
 ) -> Dict[str, Any]:
     w, h = img.size
-    blurred = _blur_image(img, radius_frac=blur_radius_frac, min_radius=blur_radius_min)
+    blurred = (
+        precomputed_blurred
+        if precomputed_blurred is not None
+        else _blur_image(img, radius_frac=blur_radius_frac, min_radius=blur_radius_min)
+    )
     gt_img, gt_ratio = mask_boxes_outside_cand(img, blurred, gt_boxes_xyxy, cand_box)
     target_area_px = gt_ratio * float(w * h)
     dist_img, dist_ratio = mask_matched_area_distractor(

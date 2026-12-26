@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.cmi_data import (
+    _blur_image,
     assert_disjoint_splits,
     build_counterfactual_views,
     direct_grounding_prompt,
@@ -34,9 +35,13 @@ from src.cmi_data import (
     tight_ref_prompt,
 )
 from src.cmi_loss import (
+    anchor_bce_loss,
+    causal_monotonicity_hinge,
     compute_arm_loss,
+    listwise_ce_loss,
     matched_tpr_cluster_leakage,
     parse_qwen_bbox_output,
+    symmetric_invariance_l2,
     tpr_at_fpr,
     write_checksums,
 )
@@ -141,6 +146,37 @@ class CMIVerifierModel:
                 out[k] = v
         return out
 
+    def _build_batch_inputs(self, batch_parts: Sequence[Sequence[Tuple[str, Any]]]) -> Dict[str, torch.Tensor]:
+        messages_batch = [
+            [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": val} if kind == "text" else {"type": "image", "image": val}
+                        for kind, val in parts
+                    ],
+                }
+            ]
+            for parts in batch_parts
+        ]
+        self.processor.tokenizer.padding_side = "left"
+        inputs = self.processor.apply_chat_template(
+            messages_batch,
+            tokenize=True,
+            add_generation_prompt=True,
+            padding=True,
+            return_dict=True,
+            return_tensors="pt",
+        )
+        out: Dict[str, torch.Tensor] = {}
+        for k, v in inputs.items():
+            if torch.is_tensor(v):
+                v = v.to(self.device)
+                if v.is_floating_point():
+                    v = v.to(self.dtype)
+                out[k] = v
+        return out
+
     def margin_tensor(self, parts: Sequence[Tuple[str, Any]]) -> torch.Tensor:
         inputs = self._build_inputs(parts)
         logits = self.model(**inputs, use_cache=False).logits[0, -1].float()
@@ -148,9 +184,30 @@ class CMIVerifierModel:
         ln = torch.logsumexp(logits[self.no_ids], dim=0)
         return ly - ln
 
+    def margins_batch(self, batch_parts: Sequence[Sequence[Tuple[str, Any]]]) -> torch.Tensor:
+        if len(batch_parts) == 1:
+            return self.margin_tensor(batch_parts[0]).unsqueeze(0)
+        inputs = self._build_batch_inputs(batch_parts)
+        logits = self.model(**inputs, use_cache=False).logits[:, -1, :].float()
+        ly = torch.logsumexp(logits[:, self.yes_ids], dim=-1)
+        ln = torch.logsumexp(logits[:, self.no_ids], dim=-1)
+        return ly - ln
+
     @torch.no_grad()
     def margin_eval(self, parts: Sequence[Tuple[str, Any]]) -> float:
         return float(self.margin_tensor(parts).item())
+
+    @torch.no_grad()
+    def margins_eval_batch(
+        self, batch_parts: Sequence[Sequence[Tuple[str, Any]]], batch_size: int = 4
+    ) -> List[float]:
+        out: List[float] = []
+        bs = max(1, int(batch_size))
+        for i in range(0, len(batch_parts), bs):
+            chunk = batch_parts[i : i + bs]
+            vals = self.margins_batch(chunk)
+            out.extend(float(x) for x in vals.detach().cpu().tolist())
+        return out
 
     @torch.no_grad()
     def direct_ground(self, img: Image.Image, expr: str, max_pixels: int = 524288) -> Optional[List[float]]:
@@ -211,6 +268,7 @@ def stage_train(
     out_dir: Path,
     max_steps_override: Optional[int] = None,
     use_grad_ckpt: bool = False,
+    batched: bool = True,
 ) -> None:
     set_seed(seed)
     run_dir = ensure_dir(out_dir / f"{arm}_s{seed}")
@@ -255,6 +313,9 @@ def stage_train(
     pbar = tqdm(total=max_steps, desc=f"Train[{arm}|s{seed}]")
     t0 = time.perf_counter()
     running_stats: Dict[str, List[float]] = {}
+    alpha_bce = float(tcfg["alpha_bce"])
+    lambda_mono = float(tcfg["lambda_mono"])
+    use_stop_grad = bool(tcfg["use_stop_grad"])
 
     while step < max_steps:
         rec = records[rng.randrange(len(records))]
@@ -272,76 +333,114 @@ def stage_train(
 
         orig_parts: List[List[Tuple[str, Any]]] = []
         dist_parts: List[List[Tuple[str, Any]]] = []
-        gt_vals: List[float] = []
+        gt_parts: List[List[Tuple[str, Any]]] = []
+        blurred = (
+            _blur_image(
+                img,
+                radius_frac=float(bcfg["blur_radius_frac"]),
+                min_radius=float(bcfg["blur_radius_min"]),
+            )
+            if arm in ("cmi_hinge", "cmi_l2")
+            else None
+        )
 
-        # Phase 1 (no_grad): compute scalar margins and exact chain-rule sensitivities dL/dm.
-        with torch.no_grad():
-            orig_vals: List[float] = []
-            dist_vals: List[float] = []
-            for idx_b, b in enumerate(pool_boxes):
-                crop = fit_budget(crop_safe(img, b), int(bcfg["crop_max_pixels"]), int(bcfg["crop_min_pixels"]))
-                g_orig = fit_budget(draw_red_box(img, b), int(bcfg["global_max_pixels"]))
-                po = _dual_parts(g_orig, crop, expr)
-                orig_parts.append(po)
-                orig_vals.append(float(verifier.margin_tensor(po).item()))
+        for idx_b, b in enumerate(pool_boxes):
+            crop = fit_budget(crop_safe(img, b), int(bcfg["crop_max_pixels"]), int(bcfg["crop_min_pixels"]))
+            g_orig = fit_budget(draw_red_box(img, b), int(bcfg["global_max_pixels"]))
+            orig_parts.append(_dual_parts(g_orig, crop, expr))
 
-                if idx_b > 0 and arm in ("cmi_hinge", "cmi_l2"):
-                    dist_box = pick_real_object_distractor(b, [gt_box], all_objs, gt_ratio, w, h)
-                    if dist_box is not None:
-                        cf = build_counterfactual_views(
-                            img,
-                            b,
-                            [gt_box],
-                            dist_box,
-                            global_max_pixels=int(bcfg["global_max_pixels"]),
-                            crop_max_pixels=int(bcfg["crop_max_pixels"]),
-                            crop_min_pixels=int(bcfg["crop_min_pixels"]),
-                            blur_radius_frac=float(bcfg["blur_radius_frac"]),
-                            blur_radius_min=float(bcfg["blur_radius_min"]),
-                        )
-                        pd_parts = _dual_parts(cf["global_dist"], cf["crop"], expr)
-                        pg_parts = _dual_parts(cf["global_gt"], cf["crop"], expr)
-                        dist_parts.append(pd_parts)
-                        dist_vals.append(float(verifier.margin_tensor(pd_parts).item()))
-                        gt_vals.append(float(verifier.margin_tensor(pg_parts).item()))
+            if idx_b > 0 and arm in ("cmi_hinge", "cmi_l2"):
+                dist_box = pick_real_object_distractor(b, [gt_box], all_objs, gt_ratio, w, h)
+                if dist_box is not None:
+                    cf = build_counterfactual_views(
+                        img,
+                        b,
+                        [gt_box],
+                        dist_box,
+                        global_max_pixels=int(bcfg["global_max_pixels"]),
+                        crop_max_pixels=int(bcfg["crop_max_pixels"]),
+                        crop_min_pixels=int(bcfg["crop_min_pixels"]),
+                        blur_radius_frac=float(bcfg["blur_radius_frac"]),
+                        blur_radius_min=float(bcfg["blur_radius_min"]),
+                        precomputed_blurred=blurred,
+                    )
+                    dist_parts.append(_dual_parts(cf["global_dist"], cf["crop"], expr))
+                    gt_parts.append(_dual_parts(cf["global_gt"], cf["crop"], expr))
 
         if arm in ("cmi_hinge", "cmi_l2") and not dist_parts:
             continue
 
-        pm_leaf = torch.tensor(orig_vals, dtype=torch.float32, device=verifier.device, requires_grad=True)
-        md_leaf = (
-            torch.tensor(dist_vals, dtype=torch.float32, device=verifier.device, requires_grad=True)
-            if dist_vals
-            else None
-        )
-        mg_leaf = (
-            torch.tensor(gt_vals, dtype=torch.float32, device=verifier.device)
-            if gt_vals
-            else None
-        )
-        loss_scalar, stats = compute_arm_loss(
-            arm=arm,
-            pool_margins=pm_leaf,
-            pos_idx=0,
-            m_dist=md_leaf,
-            m_gt=mg_leaf,
-            alpha_bce=float(tcfg["alpha_bce"]),
-            lambda_mono=float(tcfg["lambda_mono"]),
-            use_stop_grad=bool(tcfg["use_stop_grad"]),
-        )
-        (loss_scalar / float(grad_accum)).backward()
+        if batched:
+            # Additive split: backprop L_orig and L_mono sequentially to keep peak VRAM small.
+            pool_m = verifier.margins_batch(orig_parts)
+            l_bce = anchor_bce_loss(pool_m[0], pool_m[1:])
+            l_rank = listwise_ce_loss(pool_m, 0)
+            l_orig = l_bce if arm == "bce_only" else (l_rank + alpha_bce * l_bce)
+            (l_orig / float(grad_accum)).backward()
 
-        # Phase 2: replay backward 1 view at a time (identical gradients, ~7 GB peak VRAM).
-        pm_grads = pm_leaf.grad.detach().tolist()
-        for po, g_val in zip(orig_parts, pm_grads):
-            if abs(g_val) > 1e-12:
-                (verifier.margin_tensor(po) * float(g_val)).backward()
+            stats: Dict[str, float] = {
+                "loss_bce": float(l_bce.item()),
+                "loss_rank": float(l_rank.item()),
+                "loss_mono": 0.0,
+                "hinge_active_frac": 0.0,
+                "mean_m_dist": 0.0,
+                "mean_m_gt": 0.0,
+                "loss_total": float(l_orig.item()),
+            }
+            del pool_m, l_bce, l_rank, l_orig
 
-        if md_leaf is not None and md_leaf.grad is not None:
-            md_grads = md_leaf.grad.detach().tolist()
-            for pd_p, g_val in zip(dist_parts, md_grads):
+            if arm in ("cmi_hinge", "cmi_l2"):
+                with torch.no_grad():
+                    m_gt_t = verifier.margins_batch(gt_parts)
+                m_dist_t = verifier.margins_batch(dist_parts)
+                if arm == "cmi_hinge":
+                    l_mono, active, _ = causal_monotonicity_hinge(m_dist_t, m_gt_t, use_stop_grad=use_stop_grad)
+                else:
+                    l_mono, active, _ = symmetric_invariance_l2(m_dist_t, m_gt_t, use_stop_grad=use_stop_grad)
+                if float(l_mono.item()) > 0.0:
+                    (lambda_mono * l_mono / float(grad_accum)).backward()
+                stats["loss_mono"] = float(l_mono.item())
+                stats["hinge_active_frac"] = active
+                stats["mean_m_dist"] = float(m_dist_t.mean().item())
+                stats["mean_m_gt"] = float(m_gt_t.mean().item())
+                stats["loss_total"] += lambda_mono * float(l_mono.item())
+                del m_gt_t, m_dist_t, l_mono
+        else:
+            with torch.no_grad():
+                orig_vals = [float(verifier.margin_tensor(po).item()) for po in orig_parts]
+                dist_vals = [float(verifier.margin_tensor(pd_p).item()) for pd_p in dist_parts]
+                gt_vals = [float(verifier.margin_tensor(pg_p).item()) for pg_p in gt_parts]
+
+            pm_leaf = torch.tensor(orig_vals, dtype=torch.float32, device=verifier.device, requires_grad=True)
+            md_leaf = (
+                torch.tensor(dist_vals, dtype=torch.float32, device=verifier.device, requires_grad=True)
+                if dist_vals
+                else None
+            )
+            mg_leaf = (
+                torch.tensor(gt_vals, dtype=torch.float32, device=verifier.device)
+                if gt_vals
+                else None
+            )
+            loss_scalar, stats = compute_arm_loss(
+                arm=arm,
+                pool_margins=pm_leaf,
+                pos_idx=0,
+                m_dist=md_leaf,
+                m_gt=mg_leaf,
+                alpha_bce=alpha_bce,
+                lambda_mono=lambda_mono,
+                use_stop_grad=use_stop_grad,
+            )
+            (loss_scalar / float(grad_accum)).backward()
+
+            for po, g_val in zip(orig_parts, pm_leaf.grad.detach().tolist()):
                 if abs(g_val) > 1e-12:
-                    (verifier.margin_tensor(pd_p) * float(g_val)).backward()
+                    (verifier.margin_tensor(po) * float(g_val)).backward()
+            if md_leaf is not None and md_leaf.grad is not None:
+                for pd_p, g_val in zip(dist_parts, md_leaf.grad.detach().tolist()):
+                    if abs(g_val) > 1e-12:
+                        (verifier.margin_tensor(pd_p) * float(g_val)).backward()
 
         for k, v in stats.items():
             running_stats.setdefault(k, []).append(float(v))
@@ -394,6 +493,8 @@ def stage_eval(
     adapter_path: Optional[str] = None,
     target_tpr: Optional[float] = None,
     eval_direct_grounding: bool = False,
+    eval_batch_size: int = 4,
+    skip_tight: bool = False,
 ) -> None:
     ensure_dir(out_dir)
     records = read_jsonl(eval_manifest)
@@ -433,28 +534,66 @@ def stage_eval(
             hit = int(pred_box is not None and max(iou(pred_box, g) for g in gt_boxes) >= float(ecfg["iou_match_thresh"]))
             direct_hits.append(hit)
 
-        cand_scores: List[Tuple[float, bool]] = []
-        for c in rec["candidates"]:
+        needs_cf = any((not bool(c["is_pos"])) and c.get("distractor_box") is not None for c in rec["candidates"])
+        blurred = (
+            _blur_image(
+                img,
+                radius_frac=float(bcfg["blur_radius_frac"]),
+                min_radius=float(bcfg["blur_radius_min"]),
+            )
+            if needs_cf
+            else None
+        )
+
+        tight_parts: List[List[Tuple[str, Any]]] = []
+        orig_parts: List[List[Tuple[str, Any]]] = []
+        cf_parts: List[List[Tuple[str, Any]]] = []
+        cf_map: List[int] = []
+        cands = list(rec["candidates"])
+
+        for ci, c in enumerate(cands):
             b = c["box"]
             is_pos = bool(c["is_pos"])
             dist_box = c.get("distractor_box")
             crop = fit_budget(crop_safe(img, b), int(bcfg["crop_max_pixels"]), int(bcfg["crop_min_pixels"]))
-            m_tight = verifier.margin_eval([("img", crop), ("text", tight_ref_prompt(expr))])
+            if not skip_tight:
+                tight_parts.append([("img", crop), ("text", tight_ref_prompt(expr))])
 
             if is_pos or dist_box is None:
                 g_orig = fit_budget(draw_red_box(img, b), int(bcfg["global_max_pixels"]))
-                m_orig = verifier.margin_eval(_dual_parts(g_orig, crop, expr))
-                m_dist, m_gt = float("nan"), float("nan")
+                orig_parts.append(_dual_parts(g_orig, crop, expr))
             else:
                 cf = build_counterfactual_views(
                     img, b, gt_boxes, dist_box,
                     global_max_pixels=int(bcfg["global_max_pixels"]),
                     crop_max_pixels=int(bcfg["crop_max_pixels"]),
                     crop_min_pixels=int(bcfg["crop_min_pixels"]),
+                    blur_radius_frac=float(bcfg["blur_radius_frac"]),
+                    blur_radius_min=float(bcfg["blur_radius_min"]),
+                    precomputed_blurred=blurred,
                 )
-                m_orig = verifier.margin_eval(_dual_parts(cf["global_orig"], cf["crop"], expr))
-                m_dist = verifier.margin_eval(_dual_parts(cf["global_dist"], cf["crop"], expr))
-                m_gt = verifier.margin_eval(_dual_parts(cf["global_gt"], cf["crop"], expr))
+                orig_parts.append(_dual_parts(cf["global_orig"], cf["crop"], expr))
+                cf_parts.append(_dual_parts(cf["global_dist"], cf["crop"], expr))
+                cf_parts.append(_dual_parts(cf["global_gt"], cf["crop"], expr))
+                cf_map.append(ci)
+
+        tight_scores = (
+            verifier.margins_eval_batch(tight_parts, batch_size=eval_batch_size)
+            if tight_parts
+            else [float("nan")] * len(cands)
+        )
+        orig_scores = verifier.margins_eval_batch(orig_parts, batch_size=eval_batch_size) if orig_parts else []
+        cf_scores = verifier.margins_eval_batch(cf_parts, batch_size=eval_batch_size) if cf_parts else []
+        cf_lookup: Dict[int, Tuple[float, float]] = {
+            ci: (cf_scores[2 * k], cf_scores[2 * k + 1]) for k, ci in enumerate(cf_map)
+        }
+
+        cand_scores: List[Tuple[float, bool]] = []
+        for ci, c in enumerate(cands):
+            is_pos = bool(c["is_pos"])
+            m_tight = tight_scores[ci]
+            m_orig = orig_scores[ci]
+            m_dist, m_gt = cf_lookup.get(ci, (float("nan"), float("nan")))
 
             cand_scores.append((m_orig, is_pos))
             row = {
@@ -462,7 +601,7 @@ def stage_eval(
                 "image_id": str(rec["image_id"]),
                 "is_pos": is_pos,
                 "is_superlative": is_sup,
-                "m_tight": round(m_tight, 4),
+                "m_tight": None if math.isnan(m_tight) else round(m_tight, 4),
                 "m_orig": round(m_orig, 4),
                 "m_dist": None if math.isnan(m_dist) else round(m_dist, 4),
                 "m_gt": None if math.isnan(m_gt) else round(m_gt, 4),
@@ -471,12 +610,14 @@ def stage_eval(
 
             if is_pos:
                 pos_dual.append(m_orig)
-                pos_tight.append(m_tight)
+                if not math.isnan(m_tight):
+                    pos_tight.append(m_tight)
             elif not math.isnan(m_dist):
                 neg_orig.append(m_orig)
                 neg_dist.append(m_dist)
                 neg_gt.append(m_gt)
-                neg_tight.append(m_tight)
+                if not math.isnan(m_tight):
+                    neg_tight.append(m_tight)
                 neg_imgs.append(str(rec["image_id"]))
 
         if cand_scores and any(p for _, p in cand_scores):
@@ -486,6 +627,7 @@ def stage_eval(
                 pool_sup_hits.append(top_is_pos)
 
     eff_tpr = float(target_tpr) if target_tpr is not None else float(np.mean(np.asarray(pos_dual) >= 0.0))
+    diff_margin = (np.asarray(neg_dist) - np.asarray(neg_gt)) if neg_dist else np.array([])
     summary = {
         "tag": tag,
         "adapter_path": adapter_path,
@@ -493,9 +635,19 @@ def stage_eval(
         "n_neg_cf": len(neg_dist),
         "default_tpr_dual": round(float(np.mean(np.asarray(pos_dual) >= 0.0)), 4) if pos_dual else None,
         "ranking_dual": tpr_at_fpr(pos_dual, neg_orig, target_fpr=float(ecfg["target_fpr"])),
-        "ranking_tight": tpr_at_fpr(pos_tight, neg_tight, target_fpr=float(ecfg["target_fpr"])),
+        "ranking_tight": tpr_at_fpr(pos_tight, neg_tight, target_fpr=float(ecfg["target_fpr"])) if pos_tight else None,
+        "continuous_margin_leakage": {
+            "mean_m_dist": round(float(np.mean(neg_dist)), 4),
+            "mean_m_gt": round(float(np.mean(neg_gt)), 4),
+            "mean_dist_minus_gt": round(float(np.mean(diff_margin)), 4),
+            "frac_dist_gt_gt": round(float(np.mean(diff_margin > 0.0)), 4),
+        } if neg_dist else None,
         "leakage_dist_vs_gt_matched_tpr": matched_tpr_cluster_leakage(
             pos_dual, neg_dist, neg_gt, neg_imgs, target_tpr=eff_tpr,
+            n_boot=int(ecfg["bootstrap_resamples"]), seed=int(cfg["seed"]),
+        ) if neg_dist else None,
+        "leakage_dist_vs_gt_tpr75": matched_tpr_cluster_leakage(
+            pos_dual, neg_dist, neg_gt, neg_imgs, target_tpr=0.75,
             n_boot=int(ecfg["bootstrap_resamples"]), seed=int(cfg["seed"]),
         ) if neg_dist else None,
         "artifact_orig_vs_dist_matched_tpr": matched_tpr_cluster_leakage(
@@ -532,6 +684,9 @@ def main() -> None:
     ap.add_argument("--eval_direct_grounding", action="store_true")
     ap.add_argument("--max_steps", type=int, default=None)
     ap.add_argument("--grad_ckpt", action="store_true")
+    ap.add_argument("--no_batch", action="store_true")
+    ap.add_argument("--eval_batch_size", type=int, default=4)
+    ap.add_argument("--skip_tight", action="store_true")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -548,6 +703,7 @@ def main() -> None:
             out_dir,
             max_steps_override=args.max_steps,
             use_grad_ckpt=args.grad_ckpt,
+            batched=not args.no_batch,
         )
     elif args.stage == "eval":
         stage_eval(
@@ -558,6 +714,8 @@ def main() -> None:
             adapter_path=args.adapter,
             target_tpr=args.target_tpr,
             eval_direct_grounding=args.eval_direct_grounding,
+            eval_batch_size=args.eval_batch_size,
+            skip_tight=args.skip_tight,
         )
 
 
