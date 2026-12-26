@@ -1,0 +1,49 @@
+seed: 0
+primary_seeds: [0, 1, 2]
+exploratory_seeds: [0]
+
+model:
+  vlm_id: "Qwen/Qwen3-VL-2B-Instruct"
+  dtype: "bfloat16"
+  device: "cuda:0"
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+budgets:
+  global_max_pixels: 524288
+  crop_max_pixels: 262144
+  crop_min_pixels: 50176
+  blur_radius_frac: 0.025
+  blur_radius_min: 12.0
+
+train:
+  max_train_pools: 2400
+  max_neg_per_pool: 3
+  max_steps: 600
+  grad_accum: 8
+  lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  alpha_bce: 0.25
+  lambda_mono: 0.50
+  use_stop_grad: true
+  log_every: 20
+
+eval:
+  bootstrap_resamples: 5000
+  target_fpr: 0.05
+  iou_match_thresh: 0.50
+  non_inferior_auc_margin: 0.010
+
+paths:
+  data_dir: "./data"
+  out_dir: "./results/phase2_cmi"
