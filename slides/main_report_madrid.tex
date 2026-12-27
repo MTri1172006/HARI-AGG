@@ -2,6 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T5]{fontenc}
+\usepackage{tgheros}
 \usepackage{amsmath,amssymb}
 \usepackage{array}
 \usepackage{booktabs}
@@ -14,25 +15,24 @@
 \usetikzlibrary{arrows.meta,positioning}
 
 \usetheme{Madrid}
-\usefonttheme{serif}
+\usefonttheme{professionalfonts}
 
-\setbeamerfont{title}{family=\sffamily}
-\setbeamerfont{subtitle}{family=\sffamily}
-\setbeamerfont{frametitle}{family=\sffamily}
-\setbeamerfont{block title}{family=\sffamily}
-\setbeamerfont{block title alerted}{family=\sffamily}
-\setbeamerfont{block title example}{family=\sffamily}
-\setbeamerfont{author}{family=\sffamily}
-\setbeamerfont{institute}{family=\sffamily}
-\setbeamerfont{date}{family=\sffamily}
-\setbeamerfont{footline}{family=\sffamily}
-\setbeamerfont{section in toc}{family=\sffamily}
+% Modern flat CVPR/UIT Beamer polish: remove heavy shadows & noisy nav icons
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{title page}[default][colsep=-4bp,rounded=true,shadow=false]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
 
 \definecolor{MadridBlue}{HTML}{3333B2}
-\definecolor{MadridDark}{HTML}{262686}
-\definecolor{MadridSoft}{HTML}{ECECF8}
+\definecolor{MadridDark}{HTML}{23237A}
+\definecolor{MadridSoft}{HTML}{F2F3FB}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+\definecolor{TextMuted}{HTML}{475569}
 \definecolor{PassGreen}{HTML}{1B7A43}
+\definecolor{PassSoft}{HTML}{ECFDF3}
 \definecolor{FailRed}{HTML}{B91C1C}
+\definecolor{FailSoft}{HTML}{FEF2F2}
 \definecolor{WarnAmber}{HTML}{B45309}
 \definecolor{PlotSlate}{HTML}{64748B}
 \definecolor{PlotBlue}{HTML}{3333B2}
@@ -40,23 +40,42 @@
 \definecolor{PlotGreen}{HTML}{1E8449}
 \definecolor{PlotAmber}{HTML}{D97706}
 
+\setbeamercolor{structure}{fg=MadridBlue}
+\setbeamercolor{block title}{bg=MadridBlue,fg=white}
+\setbeamercolor{block body}{bg=MadridSoft,fg=black}
+\setbeamercolor{block title alerted}{bg=FailRed,fg=white}
+\setbeamercolor{block body alerted}{bg=FailSoft,fg=black}
+\setbeamercolor{block title example}{bg=PassGreen,fg=white}
+\setbeamercolor{block body example}{bg=PassSoft,fg=black}
+
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\pass}{\textcolor{PassGreen}{\textbf{PASS}}}
 \newcommand{\fail}{\textcolor{FailRed}{\textbf{FAIL}}}
 \newcommand{\killtag}{\textcolor{FailRed}{\textbf{FAIL\_KILL}}}
+
 \newcommand{\takeaway}[1]{%
-  \vspace{0.08cm}\noindent\colorbox{MadridSoft}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\footnotesize\sffamily\textcolor{MadridDark}{\textbf{Thông điệp:}} #1}}%
+  \vspace{0.1cm}\noindent%
+  \begin{tikzpicture}
+    \node[fill=MadridSoft,inner sep=4.5pt,text width=\dimexpr\textwidth-11pt\relax,font=\footnotesize,anchor=west] (t) at (0,0) {\textcolor{MadridDark}{\textbf{Thông điệp:}} #1};
+    \fill[MadridBlue] (t.north west) rectangle ([xshift=2.5pt]t.south west);
+  \end{tikzpicture}%
 }
 
-\title[HARI vs.\ Visual CoT \& Dual-View Leakage]{So sánh \code{HARI} với \code{Visual CoT}\\và Kiểm định Rò rỉ Ngữ cảnh Dual-View}
+\newcommand{\flatcard}[3]{% #1=accent color, #2=title, #3=body
+  \noindent\begin{tikzpicture}
+    \node[fill=MadridSoft!70,draw=BorderGray,line width=0.4pt,rounded corners=2pt,inner sep=5pt,text width=\dimexpr\textwidth-13pt\relax,font=\footnotesize,anchor=west] (c) at (0,0) {\textbf{\textcolor{#1}{#2}}\\[2pt]#3};
+    \fill[#1] (c.north west) rectangle ([xshift=2.8pt]c.south west);
+  \end{tikzpicture}%
+}
+
+\title[HARI vs.\ Visual CoT]{So sánh \code{HARI} với \code{Visual CoT}\\và Kiểm định Rò rỉ Ngữ cảnh Dual-View}
 \subtitle{Báo cáo Tiến độ Nghiên cứu Thực nghiệm High-Resolution VQA}
 \author[Phan Minh Trí]{Phan Minh Trí}
 \institute[UIT -- VNU-HCM]{%
-  Khoa Khoa học Máy tính\\
-  Trường Đại học Công nghệ Thông tin (UIT)\\
+  Khoa Khoa học Máy tính -- Trường Đại học Công nghệ Thông tin (UIT)\\
   Đại học Quốc gia TP. Hồ Chí Minh (VNU-HCM)
 }
-\date[Báo cáo Tiến độ 2026]{Báo cáo Tiến độ Nghiên cứu HARI-AAG, Tháng 12/2026}
+\date[HARI-AAG 2026]{Tháng 12/2026}
 
 \begin{document}
 
@@ -68,20 +87,16 @@
 \end{frame}
 
 % ============================================================
-% SLIDE 2: REFERENCES & CODEBASE (Matches UIT Madrid Reference)
+% SLIDE 2: REFERENCES & CODEBASE
 % ============================================================
 \begin{frame}{Tài liệu tham khảo cốt lõi \& Nguồn mở}
   Nội dung báo cáo dựa trên thực nghiệm \code{HARI-AAG} và các công trình nền tảng sau:
   \vspace{0.2cm}
-  \begin{itemize}
+  \begin{itemize}\setlength{\itemsep}{5pt}
     \item \textbf{Mã nguồn, Đăng ký trước \& Dữ liệu thực nghiệm đầy đủ:}\footnote{\url{https://github.com/MTri1172006/HARI-AGG}}
-    \vspace{0.1cm}
     \item H.~Shao et al. \textit{Visual CoT: Advancing Multi-Modal Language Models with Comprehensive Dataset and Benchmark}. NeurIPS 2024.
-    \vspace{0.1cm}
     \item P.~Wu \& S.~Xie. \textit{V*: Guided Visual Search as a Core Mechanism in Multimodal LLMs}. CVPR 2024.\footnote{\code{V*Bench} ($n=191$, 2K--4K) và \code{HR-Bench 4K/8K} (Wang et al., 2024).}
-    \vspace{0.1cm}
     \item Y.~Zhang et al. \textit{MME-RealWorld: Could Your Multimodal LLM Challenge High-Resolution Real-World Scenarios?} ICLR 2025.\footnote{\code{MME-RealWorld-Lite} ($n=500$, 456 ảnh độc lập, true held-out).}
-    \vspace{0.1cm}
     \item S.~Park et al. (\textit{FOCUS}, 2025); Y.~Xu et al. (\textit{InstaBind-Lite}, 2026); J.~Ma et al. (\textit{Proposal Selection}, 2026).
   \end{itemize}
 \end{frame}
@@ -97,19 +112,19 @@
 \section{Động lực: So sánh \code{HARI} với \code{Visual CoT} \& Thiết lập}
 % ============================================================
 
-% SLIDE 4: PARALLEL ARCHITECTURE COMPARISON (VISUAL COT vs HARI)
+% SLIDE 4: PARALLEL ARCHITECTURE COMPARISON (FLAT & CLEAN)
 \begin{frame}{So sánh Kiến trúc: \code{Visual CoT} vs.\ \code{HARI}}
   \begin{center}
   \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     node distance=0.45cm,
-    box/.style={draw=MadridDark,fill=MadridSoft,rounded corners=3pt,inner sep=4.5pt,minimum height=0.82cm,font=\scriptsize\sffamily,align=center},
-    vc/.style={draw=PlotSlate,fill=PlotSlate!12,rounded corners=3pt,inner sep=4.5pt,minimum height=0.82cm,font=\scriptsize\sffamily,align=center},
-    arr/.style={-{Stealth[length=4pt]},thick,MadridDark},
+    vc/.style={draw=PlotSlate,fill=white,line width=0.6pt,rounded corners=2.5pt,inner sep=4.5pt,minimum height=0.82cm,font=\scriptsize,align=center},
+    hr/.style={draw=MadridBlue,fill=MadridSoft!60,line width=0.6pt,rounded corners=2.5pt,inner sep=4.5pt,minimum height=0.82cm,font=\scriptsize,align=center},
+    arr/.style={-{Stealth[length=4pt]},thick,MadridBlue},
     arrs/.style={-{Stealth[length=4pt]},thick,PlotSlate}
   ]
     % Row 1: Visual CoT
-    \node[font=\footnotesize\sffamily\bfseries,PlotSlate,anchor=east] (l1) at (-0.15, 0.95) {\code{Visual CoT}};
+    \node[font=\footnotesize\bfseries,PlotSlate,anchor=east] (l1) at (-0.15, 0.95) {\code{Visual CoT}};
     \node[vc,anchor=west] (v1) at (0, 0.95) {Ảnh 2K--8K\\+ Câu hỏi};
     \node[vc,right=of v1] (v2) {VLM (fine-tune 438k)\\tự sinh tọa độ bbox};
     \node[vc,right=of v2] (v3) {Crop vùng bbox\\(không có verifier)};
@@ -117,25 +132,24 @@
     \draw[arrs] (v1)--(v2); \draw[arrs] (v2)--(v3); \draw[arrs] (v3)--(v4);
 
     % Row 2: HARI
-    \node[font=\footnotesize\sffamily\bfseries,MadridBlue,anchor=east] (l2) at (-0.15, -0.35) {\code{HARI v2/v3}};
-    \node[box,anchor=west] (h1) at (0, -0.35) {Ảnh 2K--8K\\+ Câu hỏi};
-    \node[box,right=of h1] (h2) {\code{Florence-2}\\đề xuất ứng viên};
-    \node[box,right=of h2,fill=WarnAmber!12,draw=WarnAmber] (h3) {VLM Verifier Yes/No\\+ Fallback $3\times 3$};
-    \node[box,right=of h3,fill=PassGreen!12,draw=PassGreen] (h4) {Union Crop + Global\\(hoặc Native 3.4\,MP)};
+    \node[font=\footnotesize\bfseries,MadridBlue,anchor=east] (l2) at (-0.15, -0.35) {\code{HARI v2/v3}};
+    \node[hr,anchor=west] (h1) at (0, -0.35) {Ảnh 2K--8K\\+ Câu hỏi};
+    \node[hr,right=of h1] (h2) {\code{Florence-2}\\đề xuất ứng viên};
+    \node[hr,right=of h2,draw=WarnAmber,fill=white] (h3) {\textcolor{WarnAmber}{\textbf{VLM Verifier Yes/No}}\\+ Fallback $3\times 3$};
+    \node[hr,right=of h3,draw=PassGreen,fill=white] (h4) {\textcolor{PassGreen}{\textbf{Union Crop + Global}}\\(hoặc Native 3.4\,MP)};
     \draw[arr] (h1)--(h2); \draw[arr] (h2)--(h3); \draw[arr] (h3)--(h4);
   \end{tikzpicture}%
   }
   \end{center}
 
-  \vspace{0.12cm}
-  \begin{block}{Ba Khác biệt Cốt lõi}
-    \small
-    \begin{itemize}\setlength{\itemsep}{2pt}
-      \item \textbf{Chiến lược huấn luyện:} \code{Visual CoT} fine-tune \textit{end-to-end} trên $\sim 438\text{k}$ mẫu có bbox; \code{HARI} là pipeline mô-đun \textbf{training-free}, giữ nguyên trọng số VLM.
-      \item \textbf{Cơ chế định vị:} \code{Visual CoT} để VLM tự dự đoán tọa độ trên ảnh nén; \code{HARI} tách việc đề xuất vùng sang detector ngoài (\code{Florence-2}, global + tiles).
-      \item \textbf{Cơ chế kiểm chứng:} \code{Visual CoT} tin hoàn toàn bbox tự sinh; \code{HARI} dùng \textbf{Verifier Yes/No} để lọc ứng viên sai trước khi crop.
+  \vspace{0.2cm}
+  \flatcard{MadridBlue}{Ba Khác biệt Cốt lõi}{%
+    \begin{itemize}\setlength{\itemsep}{3pt}
+      \item \textbf{Huấn luyện:} \code{Visual CoT} fine-tune \textit{end-to-end} ($\sim 438\text{k}$ mẫu có bbox); \code{HARI} \textbf{training-free}, giữ nguyên trọng số VLM.
+      \item \textbf{Định vị:} \code{Visual CoT} để VLM tự dự đoán bbox trên ảnh nén; \code{HARI} tách sang detector ngoài (\code{Florence-2}, global + tiles).
+      \item \textbf{Kiểm chứng:} \code{Visual CoT} tin hoàn toàn bbox tự sinh; \code{HARI} lọc ứng viên sai bằng \textbf{Verifier Yes/No} trước khi crop.
     \end{itemize}
-  \end{block}
+  }
 \end{frame}
 
 % SLIDE 5: MOTIVATION EVIDENCE + RESEARCH QUESTIONS
@@ -145,38 +159,38 @@
       \begin{tikzpicture}
         \begin{axis}[
           ybar=2pt, bar width=9pt,
-          width=5.4cm, height=4.1cm,
+          width=5.4cm, height=4.15cm,
           ymin=0, ymax=114,
           enlarge x limits=0.22,
           ylabel={\scriptsize Accuracy / Top-1 (\%)},
           symbolic x coords={V*Bench,RefCOCO+,Ref-L4},
           xtick=data,
-          xticklabel style={font=\tiny\sffamily},
+          xticklabel style={font=\tiny},
           yticklabel style={font=\tiny},
-          ymajorgrids=true, grid style={dashed,gray!40},
+          ymajorgrids=true, grid style={dashed,gray!35},
           nodes near coords, nodes near coords align={vertical},
-          every node near coord/.append style={font=\tiny\sffamily},
-          legend style={at={(0.5,1.04)},anchor=south,legend columns=1,draw=none,font=\tiny\sffamily}
+          every node near coord/.append style={font=\tiny},
+          legend style={at={(0.5,1.03)},anchor=south,legend columns=1,draw=none,font=\tiny}
         ]
           \addplot[fill=PlotRed,draw=white] coordinates {(V*Bench,35.3) (RefCOCO+,17.3) (Ref-L4,72.7)};
           \addplot[fill=PlotGreen,draw=white] coordinates {(V*Bench,88.7) (RefCOCO+,77.3) (Ref-L4,94.3)};
           \legend{Direct Grounding ($\text{IoU}\ge 0.50$), Verifier Ranking Top-1 (2B)}
         \end{axis}
       \end{tikzpicture}
-      \vspace{-0.15cm}
+      \vspace{-0.18cm}
       \begin{center}
-        {\tiny\textit{Zero-shot \code{Qwen3-VL-2B}: tự sinh bbox yếu $\Rightarrow$ cần bộ đề xuất + Verifier.}}
+        {\tiny\textcolor{TextMuted}{Zero-shot \code{Qwen3-VL-2B}: tự sinh bbox yếu $\Rightarrow$ cần bộ đề xuất + Verifier.}}
       \end{center}
     \end{column}
     \begin{column}{0.50\textwidth}
       \begin{block}{RQ1: Rò rỉ Ngữ cảnh Dual-View}
         \footnotesize
-        Khi đưa \textbf{ảnh toàn cảnh có khung đỏ} kèm \textbf{ảnh crop} cho verifier Yes/No, vật thể thật (GT) ngoài khung có làm tăng nhận nhầm (FPR) trên box sai (\code{IoU = 0}) không? Prompt loại trừ hay LoRA có sửa được không?
+        Khi đưa \textbf{ảnh toàn cảnh (khung đỏ)} kèm \textbf{ảnh crop} cho verifier Yes/No, mục tiêu thật (GT) ngoài khung có làm tăng nhận nhầm (FPR) trên box sai (\code{IoU = 0}) không? Prompt loại trừ hay LoRA có sửa được không?
       \end{block}
-      \vspace{0.08cm}
+      \vspace{0.1cm}
       \begin{block}{RQ2: Biên giới Pipeline \code{HARI v3}}
         \footnotesize
-        Khi dùng verifier chỉ nhìn ảnh crop (\code{tight}) kết hợp fallback $3\times 3$ dưới đăng ký trước, mức tăng giữ được tới đâu trên \textit{true held-out} (\code{MME-500}) và \code{HR-8K}?
+        Khi ép verifier chỉ nhìn ảnh crop cô lập (\code{tight}) kèm fallback $3\times 3$ dưới đăng ký trước, mức tăng giữ được tới đâu trên \textit{true held-out} (\code{MME-500}) và \code{HR-8K}?
       \end{block}
     \end{column}
   \end{columns}
@@ -190,27 +204,27 @@
   \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     node distance=0.42cm,
-    box/.style={draw=MadridDark,fill=MadridSoft,rounded corners=3pt,inner sep=3.5pt,font=\scriptsize\sffamily,align=center},
-    arr/.style={-{Stealth[length=4pt]},thick,MadridDark}
+    box/.style={draw=MadridBlue,fill=white,line width=0.6pt,rounded corners=2.5pt,inner sep=4pt,font=\scriptsize,align=center},
+    arr/.style={-{Stealth[length=4pt]},thick,MadridBlue}
   ]
     \node[box] (q) {Ảnh 2K--8K\\+ Câu hỏi $Q$};
     \node[box,right=of q] (ext) {VLM tách\\cụm mục tiêu};
     \node[box,right=of ext] (fl) {\code{Florence-2}\\Global + $2\times 2$ tiles};
-    \node[box,right=of fl] (ver) {FP32 Verifier\\$m = z_{\text{Yes}} - z_{\text{No}}$};
-    \node[box,right=of ver,fill=PassGreen!12,draw=PassGreen] (ans) {$m \ge 0$: Union\\Crop + Global};
-    \node[box,below=0.38cm of ver,fill=WarnAmber!12,draw=WarnAmber] (v3) {\code{HARI v3}: Fallback\\$\to 3\times 3$ tiles + \code{tight}};
-    \node[box,right=of v3,fill=PlotSlate!15,draw=PlotSlate] (nat) {Nếu vẫn $m < 0$\\$\to$ Native 3.4 MP};
+    \node[box,right=of fl,fill=MadridSoft] (ver) {\textbf{FP32 Verifier}\\$m = z_{\text{Yes}} - z_{\text{No}}$};
+    \node[box,right=of ver,draw=PassGreen,fill=PassSoft] (ans) {$m \ge 0$: Union\\Crop + Global};
+    \node[box,below=0.4cm of ver,draw=WarnAmber] (v3) {\textcolor{WarnAmber}{\textbf{\code{HARI v3} Fallback}}\\$\to 3\times 3$ tiles + \code{tight}};
+    \node[box,right=of v3,draw=PlotSlate] (nat) {Nếu vẫn $m < 0$\\$\to$ Native 3.4\,MP};
     \draw[arr] (q) -- (ext);
     \draw[arr] (ext) -- (fl);
     \draw[arr] (fl) -- (ver);
     \draw[arr] (ver) -- (ans);
-    \draw[arr] (ver) -- node[right,font=\tiny\sffamily]{$m<0$} (v3);
+    \draw[arr] (ver) -- node[right,font=\tiny]{$m<0$} (v3);
     \draw[arr] (v3) -- (nat);
   \end{tikzpicture}%
   }
   \end{center}
 
-  \vspace{-0.05cm}
+  \vspace{0.05cm}
   \begin{block}{Definition (Tokenizer-Safe FP32 Log-Odds Verifier)}
     \small
     Với cặp ảnh--prompt $x$ và tập token đơn $Y=\{\text{"Yes"}, \text{" Yes"}\}$, $N=\{\text{"No"}, \text{" No"}\}$:
@@ -231,24 +245,23 @@
   \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
     node distance=0.25cm,
-    stage/.style={draw=MadridDark,fill=MadridSoft,rounded corners=3pt,inner sep=4.5pt,text width=2.45cm,minimum height=1.85cm,align=center,font=\scriptsize\sffamily}
+    stage/.style={draw=BorderGray,fill=white,line width=0.6pt,rounded corners=2.5pt,inner sep=5pt,text width=2.45cm,minimum height=1.85cm,align=center,font=\scriptsize}
   ]
-    \node[stage] (s1) {\textbf{1. Development}\\[3pt]\code{V*Bench} ($n=191$)\\\code{HR-4K} ($800$ dòng)\\[3pt]\textcolor{PlotSlate}{Thiết kế \& chẩn đoán}};
-    \node[stage,right=of s1,fill=WarnAmber!10,draw=WarnAmber] (s2) {\textbf{2. Stress Test}\\[3pt]\code{HR-Bench 8K}\\(chung 200 qid 4K)\\[3pt]\textcolor{WarnAmber}{Kiểm tải phân giải}};
-    \node[stage,right=of s2,fill=PassGreen!10,draw=PassGreen] (s3) {\textbf{3. True Held-Out}\\[3pt]\code{MME-Lite} ($n=500$)\\456 ảnh, 5 miền\\[3pt]\textcolor{PassGreen}{Khóa mã \code{40bfaa4}}};
-    \node[stage,right=of s3,fill=PlotBlue!10,draw=PlotBlue] (s4) {\textbf{4. Phase 2 LoRA}\\[3pt]\code{RefCOCOg} 2.4k pool\\OOD: \code{V*}, \code{Ref+}, \code{L4}\\[3pt]\textcolor{PlotBlue}{\textbf{0 trùng \code{image\_id}}}};
+    \node[stage,draw=PlotSlate] (s1) {\textbf{1. Development}\\[4pt]\code{V*Bench} ($n=191$)\\\code{HR-4K} ($800$ dòng)\\[4pt]\textcolor{TextMuted}{Thiết kế \& chẩn đoán}};
+    \node[stage,right=of s1,draw=WarnAmber] (s2) {\textcolor{WarnAmber}{\textbf{2. Stress Test}}\\[4pt]\code{HR-Bench 8K}\\(chung 200 qid 4K)\\[4pt]\textcolor{WarnAmber}{Kiểm tải phân giải}};
+    \node[stage,right=of s2,draw=PassGreen,fill=PassSoft!50] (s3) {\textcolor{PassGreen}{\textbf{3. True Held-Out}}\\[4pt]\code{MME-Lite} ($n=500$)\\456 ảnh, 5 miền\\[4pt]\textcolor{PassGreen}{Khóa mã \code{40bfaa4}}};
+    \node[stage,right=of s3,draw=MadridBlue,fill=MadridSoft!60] (s4) {\textcolor{MadridBlue}{\textbf{4. Phase 2 LoRA}}\\[4pt]\code{RefCOCOg} 2.4k pool\\OOD: \code{V*}, \code{Ref+}, \code{L4}\\[4pt]\textcolor{MadridBlue}{\textbf{0 trùng \code{image\_id}}}};
   \end{tikzpicture}%
   }
   \end{center}
 
-  \vspace{0.12cm}
-  \begin{block}{Kỷ luật Thống kê \& Đóng băng Tiêu chí Trước khi Chạy GPU}
-    \small
-    \begin{itemize}\setlength{\itemsep}{2pt}
+  \vspace{0.18cm}
+  \flatcard{MadridBlue}{Kỷ luật Thống kê \& Đóng băng Tiêu chí Trước khi Chạy GPU}{%
+    \begin{itemize}\setlength{\itemsep}{3pt}
       \item \textbf{Suy luận theo cụm:} Mọi 95\% CI dùng \textbf{Cluster-Paired Bootstrap} ($5{,}000$ lần lấy mẫu theo \code{image\_id} / \code{qid}, \code{seed=0}) + \textit{exact sign test} cấp cụm.
       \item \textbf{Khóa sẵn trước khi chạy:} Tiêu chí \code{P1/S1/S2} (\code{fc0b8fb}), phụ lục đa kiến trúc \code{SmolVLM2/InternVL3} (\code{306f460}), và \textit{Kill Rule} 3 seed Phase 2 (\code{PREREGISTRATION\_PHASE2.md}).
     \end{itemize}
-  \end{block}
+  }
 \end{frame}
 
 % ============================================================
@@ -260,36 +273,33 @@
   \small
   Đánh giá cùng một \textbf{box sai hoàn toàn tách rời GT} (\code{IoU = 0}, $n=609$--$615$ box trên 135--137 ảnh \code{V*Bench}) dưới 4 điều kiện có kiểm soát:
 
-  \vspace{0.1cm}
+  \vspace{0.12cm}
   \begin{center}
   \resizebox{\textwidth}{!}{%
   \begin{tikzpicture}[
-    card/.style={draw=MadridDark,fill=MadridSoft!70,rounded corners=3pt,inner sep=4pt,text width=2.45cm,align=center,font=\scriptsize\sffamily}
+    card/.style={draw=BorderGray,fill=white,line width=0.6pt,rounded corners=2.5pt,inner sep=4.5pt,text width=2.45cm,align=center,font=\scriptsize}
   ]
-    % Card 1: tight
-    \node[card] (c1) {%
+    \node[card,draw=PlotSlate] (c1) {%
       \textbf{1. \code{tight}}\\[3pt]
       \begin{tikzpicture}[scale=0.55]
         \draw[thick,FailRed,fill=white] (0,0) rectangle (1.6,1.1);
-        \node[font=\tiny\sffamily,FailRed] at (0.8,0.55) {Crop sai};
+        \node[font=\tiny,FailRed] at (0.8,0.55) {Crop sai};
       \end{tikzpicture}\\[2pt]
-      Chỉ ảnh crop\\[-1pt]\textcolor{PlotSlate}{Đường cơ sở cô lập}
+      Chỉ ảnh crop\\[-1pt]\textcolor{TextMuted}{Đường cơ sở cô lập}
     };
-    % Card 2: gt_mask
-    \node[card,right=0.2cm of c1,fill=PassGreen!8,draw=PassGreen] (c2) {%
-      \textbf{2. \code{gt\_mask}}\\[3pt]
+    \node[card,right=0.2cm of c1,draw=PassGreen,fill=PassSoft!45] (c2) {%
+      \textcolor{PassGreen}{\textbf{2. \code{gt\_mask}}}\\[3pt]
       \begin{tikzpicture}[scale=0.55]
         \draw[gray,fill=white] (0,0) rectangle (1.7,1.1);
         \draw[thick,FailRed] (0.15,0.2) rectangle (0.75,0.8);
         \fill[gray!55] (1.15,0.35) rectangle (1.55,0.85);
-        \node[font=\tiny\sffamily,white] at (1.35,0.6) {?};
+        \node[font=\tiny,white] at (1.35,0.6) {?};
         \draw[thick,FailRed,fill=white] (1.85,0.15) rectangle (2.55,0.95);
       \end{tikzpicture}\\[2pt]
       Làm mờ vùng \textbf{GT}\\[-1pt]\textcolor{PassGreen}{Mờ: 0.352\%}
     };
-    % Card 3: dist_mask
-    \node[card,right=0.2cm of c2,fill=FailRed!8,draw=FailRed] (c3) {%
-      \textbf{3. \code{dist\_mask}}\\[3pt]
+    \node[card,right=0.2cm of c2,draw=FailRed,fill=FailSoft!55] (c3) {%
+      \textcolor{FailRed}{\textbf{3. \code{dist\_mask}}}\\[3pt]
       \begin{tikzpicture}[scale=0.55]
         \draw[gray,fill=white] (0,0) rectangle (1.7,1.1);
         \draw[thick,FailRed] (0.15,0.2) rectangle (0.75,0.8);
@@ -299,8 +309,7 @@
       \end{tikzpicture}\\[2pt]
       Làm mờ vật \textbf{nhiễu}\\[-1pt]\textcolor{FailRed}{Mờ: 0.356\% (GT rõ)}
     };
-    % Card 4: orig
-    \node[card,right=0.2cm of c3] (c4) {%
+    \node[card,right=0.2cm of c3,draw=PlotSlate] (c4) {%
       \textbf{4. \code{orig}}\\[3pt]
       \begin{tikzpicture}[scale=0.55]
         \draw[gray,fill=white] (0,0) rectangle (1.7,1.1);
@@ -308,40 +317,41 @@
         \fill[PassGreen] (1.2,0.55) rectangle (1.55,0.9);
         \draw[thick,FailRed,fill=white] (1.85,0.15) rectangle (2.55,0.95);
       \end{tikzpicture}\\[2pt]
-      Ảnh gốc (GT rõ)\\[-1pt]\textcolor{PlotSlate}{Kiểm soát vết mờ}
+      Ảnh gốc (GT rõ)\\[-1pt]\textcolor{TextMuted}{Kiểm soát vết mờ}
     };
   \end{tikzpicture}%
   }
   \end{center}
 
-  \vspace{0.1cm}
+  \vspace{0.12cm}
   \begin{block}{Definition (Pure Out-of-Box Leakage \& Blur-Artifact Control)}
     \small
     \begin{itemize}\setlength{\itemsep}{2pt}
       \item \textbf{Rò rỉ mục tiêu thuần túy:} $\Delta_{\text{leak}} = \text{FPR}(\code{dist\_mask}) - \text{FPR}(\code{gt\_mask})$ (diện tích làm mờ cân bằng $0.356\%$ vs.\ $0.352\%$, chỉ khác sự hiện diện của GT ngoài khung).
-      \item \textbf{Kiểm soát vết mờ:} $\Delta_{\text{blur}} = \text{FPR}(\code{orig}) - \text{FPR}(\code{dist\_mask}) \approx 0$ loại trừ nhiễu do Gaussian blur.
+      \item \textbf{Kiểm soát vết mờ:} $\Delta_{\text{blur}} = \text{FPR}(\code{orig}) - \text{FPR}(\code{dist\_mask}) \approx 0$ loại trừ nhiễu Gaussian blur.
     \end{itemize}
   \end{block}
 \end{frame}
 
-% SLIDE 9: CROSS-FAMILY LEAKAGE RESULTS (REDESIGNED: BIG CHART + 2 KPI CARDS)
+% SLIDE 9: CROSS-FAMILY LEAKAGE RESULTS (BIG CHART + CLEAN KPI CARDS)
 \begin{frame}{Rò rỉ Ngữ cảnh Dual-View Xuyên Kiến trúc (4 VLM)}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.63\textwidth}
+    \begin{column}{0.64\textwidth}
       \begin{tikzpicture}
         \begin{axis}[
-          ybar=2pt, bar width=8pt,
-          width=6.9cm, height=4.55cm,
+          ybar=2pt, bar width=8.5pt,
+          width=7.1cm, height=4.65cm,
           ymin=-1, ymax=19.5,
+          enlarge x limits=0.18,
           ylabel={\scriptsize $\Delta_{\text{leak}}$ (\code{dist} $-$ \code{gt}, pp)},
           symbolic x coords={Qwen3-2B,Qwen3-4B,SmolVLM2,InternVL3},
           xtick=data,
-          xticklabel style={font=\tiny\sffamily},
+          xticklabel style={font=\tiny},
           yticklabel style={font=\tiny},
-          ymajorgrids=true, grid style={dashed,gray!40},
+          ymajorgrids=true, grid style={dashed,gray!35},
           nodes near coords, nodes near coords align={vertical},
-          every node near coord/.append style={font=\tiny\sffamily},
-          legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\tiny\sffamily}
+          every node near coord/.append style={font=\tiny},
+          legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\tiny}
         ]
           \addplot[fill=PlotBlue,draw=white] coordinates {(Qwen3-2B,6.5) (Qwen3-4B,2.4) (SmolVLM2,5.8) (InternVL3,10.4)};
           \addplot[fill=PlotRed,draw=white] coordinates {(Qwen3-2B,15.9) (Qwen3-4B,14.9) (SmolVLM2,3.4) (InternVL3,13.6)};
@@ -349,16 +359,16 @@
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.35\textwidth}
-      \vspace{0.15cm}
+    \begin{column}{0.34\textwidth}
+      \vspace{0.2cm}
       \begin{block}{\textbf{+5.8 $\to$ +10.4 pp} (\code{mloc})}
         \footnotesize
-        Rò rỉ thuần trên \textbf{3/4 VLM} ($p \le 0.002$; \code{Qwen3-4B} không có ý nghĩa: $+2.4$\,pp, $p=0.227$).
+        Rò rỉ thuần ở \textbf{3/4 VLM} ($p \le 0.002$; 4B: $+2.4$\,pp, $p=0.227$).
       \end{block}
-      \vspace{0.1cm}
+      \vspace{0.15cm}
       \begin{alertblock}{\textbf{+3.4 $\to$ +15.9 pp} (\code{unary})}
         \footnotesize
-        Xuất hiện trên \textbf{cả 4/4 VLM} / 3 họ ViT (\code{A1--A2} \textbf{PASS} 2/2; kiểm soát mờ $\Delta_{\text{blur}} \le +1.1$\,pp).
+        Xuất hiện ở \textbf{4/4 VLM} / 3 họ ViT (\code{A1--A2} \textbf{PASS}; $\Delta_{\text{blur}} \le +1.1$\,pp).
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -369,31 +379,33 @@
 % SLIDE 10: STEP A - EXPLICIT EXCLUSION & MATCHED-TPR
 \begin{frame}{Bước A: Prompt Loại trừ \& Cân bằng Matched-TPR}
   \footnotesize
-  Đánh giá toàn bộ \textbf{323 box dương GT + 615 box sai} trên \code{Qwen3-VL-2B} (Colab L4, JSONL + SHA-256) nhằm loại bỏ hai phản biện: mơ hồ prompt và dịch điểm hoạt động ($\tau=0$):
+  Toàn bộ \textbf{323 box dương GT + 615 box sai} trên \code{Qwen3-VL-2B} (Colab L4, JSONL + SHA-256) nhằm loại trừ mơ hồ prompt và dịch ngưỡng ($\tau=0$):
 
-  \vspace{0.08cm}
+  \vspace{0.1cm}
   \begin{table}
     \centering
+    \renewcommand{\arraystretch}{1.15}
     \resizebox{\textwidth}{!}{%
     \scriptsize
-    \setlength{\tabcolsep}{3.5pt}
+    \setlength{\tabcolsep}{4pt}
     \begin{tabular}{@{}lcccccc@{}}
       \toprule
       \textbf{Cấu hình (\code{2B})} & \textbf{TPR} & \textbf{\code{dist$-$gt} ($\tau=0$)} & \textbf{Matched 72.8\%} & \textbf{Matched 67.8\%} & \textbf{AUC} & \textbf{TPR@5\%} \\
       \midrule
       \code{tight\_mloc} & 67.8\% & -- & -- & -- & \textbf{0.8700} & \textbf{64.40\%} \\
       \code{orig\_mloc} & 72.8\% & $+6.64$\,pp & $+6.97$\,pp {\tiny $[+3.7,+10.5]$} & $+7.46$\,pp {\tiny (23/0)} & 0.8244 & 51.08\% \\
-      \rowcolor{FailRed!10}
+      \rowcolor{FailSoft}
       \code{excl\_mloc} & 75.9\% & \textcolor{FailRed}{\textbf{$+16.56$\,pp}} & \textcolor{FailRed}{\textbf{$+13.48$\,pp}} {\tiny $[+9.4,+17.9]$} & \textcolor{FailRed}{\textbf{$+8.48$\,pp}} {\tiny (29/4)} & \textbf{0.7923} & \textbf{46.13\%} \\
       \bottomrule
     \end{tabular}%
     }
   \end{table}
 
+  \vspace{0.05cm}
   \begin{alertblock}{Phán quyết Bước A: \code{PERSISTS\_WITH\_EXPLICIT\_EXCLUSION}}
     \footnotesize
     \begin{itemize}\setlength{\itemsep}{2pt}
-      \item \textbf{Prompt loại trừ phản tác dụng:} Thêm \textit{``Ignore anything elsewhere in the full image''} \textbf{làm gấp đôi rò rỉ tại matched-TPR} ($+6.97 \to +13.48$\,pp; ghép cặp $+6.51$\,pp, $p=0.00018$; $\Delta_{\text{blur}}=-0.31$\,pp, $p=1.0$).
+      \item \textbf{Prompt loại trừ phản tác dụng:} Thêm \textit{``Ignore anything elsewhere in the full image''} \textbf{gấp đôi rò rỉ tại matched-TPR} ($+6.97 \to +13.48$\,pp; ghép cặp $+6.51$\,pp, $p=0.00018$; $\Delta_{\text{blur}}=-0.31$\,pp).
       \item \textbf{Không do dịch ngưỡng:} Ở cùng TPR của \code{tight} ($67.8\%$), \code{orig\_mloc} vẫn rò rỉ $+7.46$\,pp trên \textbf{23/0 ảnh} ($p<10^{-6}$).
     \end{itemize}
   \end{alertblock}
@@ -405,25 +417,25 @@
 \section{Phát hiện \#2: Hiệu quả \& Biên giới Thực nghiệm \code{HARI v3}}
 % ============================================================
 
-% SLIDE 11: DEV ORACLE & HARI V3 (REDESIGNED WITH ORACLE GAP CHART)
+% SLIDE 11: DEV ORACLE & HARI V3 (BIGGER CHART + CLEAN BREAKDOWN)
 \begin{frame}{Chẩn đoán Oracle \& \code{HARI v3} trên \code{V*Bench}}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.56\textwidth}
       \begin{tikzpicture}
         \begin{axis}[
-          ybar=1.5pt, bar width=9pt,
-          width=6.0cm, height=4.45cm,
+          ybar=1.5pt, bar width=9.5pt,
+          width=6.2cm, height=4.55cm,
           ymin=68, ymax=102,
           enlarge x limits=0.42,
           ylabel={\scriptsize Accuracy \code{V*Bench} (\%)},
           symbolic x coords={Qwen3-VL-2B,Qwen3-VL-4B},
           xtick=data,
-          xticklabel style={font=\scriptsize\sffamily},
+          xticklabel style={font=\scriptsize},
           yticklabel style={font=\tiny},
-          ymajorgrids=true, grid style={dashed,gray!40},
+          ymajorgrids=true, grid style={dashed,gray!35},
           nodes near coords, nodes near coords align={vertical},
-          every node near coord/.append style={font=\tiny\sffamily},
-          legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\tiny\sffamily}
+          every node near coord/.append style={font=\tiny},
+          legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\tiny}
         ]
           \addplot[fill=PlotSlate,draw=white] coordinates {(Qwen3-VL-2B,74.4) (Qwen3-VL-4B,83.8)};
           \addplot[fill=PlotAmber,draw=white] coordinates {(Qwen3-VL-2B,84.8) (Qwen3-VL-4B,88.0)};
@@ -433,41 +445,41 @@
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{block}{Phân rã Nút cổ chai (Fallback 2B)}
+    \begin{column}{0.42\textwidth}
+      \vspace{0.1cm}
+      \begin{block}{Nút cổ chai (Fallback 2B, $n=50$)}
         \footnotesize
-        Thay $n=50$ ca fallback của \code{v2} bằng crop GT thật:
-        \begin{itemize}\setlength{\itemsep}{2pt}
+        \begin{itemize}\setlength{\itemsep}{3pt}
           \item \code{direct\_attributes} ($n=29$): \textbf{58.6\% $\to$ 100.0\%} ($p=0.00049$) $\Rightarrow$ nút cổ chai là \textbf{định vị}.
           \item \code{relative\_position} ($n=21$): giữ nguyên $71.4\%$ (4B: $73.1\%\to 88.5\%$).
-          \item Trong 50 ca fallback: $29/50$ trượt pool $2\times 2$; $21/50$ có GT nhưng bị loại bởi verifier.
+          \item Phân rã 50 ca: $29/50$ trượt pool $2\times 2$; $21/50$ bị loại bởi verifier.
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
 
-  \takeaway{Giữ verifier \code{tight} + fallback lưới $3\times 3$ (\code{HARI v3}) thu hẹp \textbf{8/12 (67\%)} khoảng cách tới Oracle trên 2B ($p=0.0215$).}
+  \takeaway{Verifier \code{tight} + fallback $3\times 3$ (\code{HARI v3}) thu hẹp \textbf{8/12 (67\%)} khoảng cách tới Oracle trên 2B ($p=0.0215$).}
 \end{frame}
 
-% SLIDE 12: HELD-OUT MME-REALWORLD-LITE (REDESIGNED WITH BAR CHART + CALLOUTS)
+% SLIDE 12: HELD-OUT MME-REALWORLD-LITE (CLEAN BAR CHART + P1/S1 CARDS)
 \begin{frame}{True Held-Out: \code{MME-RealWorld-Lite} ($n=500$)}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.54\textwidth}
       \begin{tikzpicture}
         \begin{axis}[
-          ybar=2pt, bar width=10pt,
-          width=5.8cm, height=4.45cm,
+          ybar=2pt, bar width=10.5pt,
+          width=6.0cm, height=4.5cm,
           ymin=44, ymax=56.5,
           enlarge x limits=0.42,
           ylabel={\scriptsize Item Accuracy (\%)},
           symbolic x coords={Qwen3-VL-2B,Qwen3-VL-4B},
           xtick=data,
-          xticklabel style={font=\scriptsize\sffamily},
+          xticklabel style={font=\scriptsize},
           yticklabel style={font=\tiny},
-          ymajorgrids=true, grid style={dashed,gray!40},
+          ymajorgrids=true, grid style={dashed,gray!35},
           nodes near coords, nodes near coords align={vertical},
-          every node near coord/.append style={font=\tiny\sffamily},
-          legend style={at={(0.5,1.03)},anchor=south,legend columns=3,draw=none,font=\tiny\sffamily}
+          every node near coord/.append style={font=\tiny},
+          legend style={at={(0.5,1.03)},anchor=south,legend columns=3,draw=none,font=\tiny}
         ]
           \addplot[fill=PlotSlate,draw=white] coordinates {(Qwen3-VL-2B,47.8) (Qwen3-VL-4B,50.0)};
           \addplot[fill=PlotAmber,draw=white] coordinates {(Qwen3-VL-2B,50.4) (Qwen3-VL-4B,51.0)};
@@ -475,25 +487,26 @@
           \legend{Native,\code{HARI v2},\code{HARI v3}}
         \end{axis}
       \end{tikzpicture}
-      \vspace{-0.15cm}
+      \vspace{-0.18cm}
       \begin{center}
-        {\tiny\textit{0 sai lệch so với mã đóng băng (\code{40bfaa4}, \code{fc0b8fb}; 456 ảnh độc lập).}}
+        {\tiny\textcolor{TextMuted}{0 sai lệch so với mã khóa (\code{40bfaa4}, \code{fc0b8fb}; 456 ảnh độc lập).}}
       \end{center}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.44\textwidth}
+      \vspace{0.05cm}
       \begin{exampleblock}{Tiêu chí chính P1 (2B): \textbf{PASS}}
         \footnotesize
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Cluster $\Delta$: \textbf{+3.95\,pp} $[+0.55,+7.46]$ ($41\text{W}/24\text{L}$, $p=0.0464$); Item $+3.40$\,pp.
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Cluster $\Delta$: \textbf{+3.95\,pp} $[+0.55,+7.46]$ ($p=0.0464$); Item $+3.40$\,pp.
           \item \code{v3} vs.\ \code{v2}: $+0.80$\,pp ($p=0.388$); độ trễ T4 tăng $1.66\times$ ($3.22\to 5.35$\,s).
         \end{itemize}
       \end{exampleblock}
-      \vspace{0.08cm}
+      \vspace{0.1cm}
       \begin{alertblock}{Tiêu chí phụ S1 (4B): \textbf{FAIL}}
         \footnotesize
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Cluster $\Delta$: $+2.14$\,pp $[-1.59,+5.76]$ (đạt không kém hơn $>-3.0$\,pp).
-          \item \textbf{Trượt ngưỡng token:} $0.5425\times > 0.50\times$; OCR giảm nhẹ ($88.6\to 84.8\%$).
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item Cluster $\Delta$: $+2.14$\,pp $[-1.59,+5.76]$.
+          \item \textbf{Trượt ngưỡng token:} $0.5425\times > 0.50\times$; OCR giảm ($88.6\to 84.8\%$).
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -507,17 +520,18 @@
   \begin{center}
   \begin{tikzpicture}
     \begin{axis}[
-      ybar=1.5pt, bar width=6.5pt,
-      width=10.6cm, height=3.8cm,
+      ybar=1.5pt, bar width=7pt,
+      width=10.6cm, height=3.85cm,
       ymin=50, ymax=88,
+      enlarge x limits=0.12,
       ylabel={\scriptsize 4-Cycle Accuracy (\%)},
       symbolic x coords={2B-Ov,2B-Sgl,2B-Crs,4B-Ov,4B-Sgl,4B-Crs},
       xticklabels={2B All,2B Single,2B Cross,4B All,4B Single,4B Cross},
       xtick=data,
-      xticklabel style={font=\scriptsize\sffamily},
+      xticklabel style={font=\scriptsize},
       yticklabel style={font=\scriptsize},
-      ymajorgrids=true, grid style={dashed,gray!40},
-      legend style={at={(0.5,1.04)},anchor=south,legend columns=3,draw=none,font=\scriptsize\sffamily}
+      ymajorgrids=true, grid style={dashed,gray!35},
+      legend style={at={(0.5,1.04)},anchor=south,legend columns=3,draw=none,font=\scriptsize}
     ]
       \addplot[fill=PlotSlate,draw=white] coordinates {(2B-Ov,62.3) (2B-Sgl,69.8) (2B-Crs,54.8) (4B-Ov,67.1) (4B-Sgl,71.0) (4B-Crs,63.3)};
       \addplot[fill=PlotAmber,draw=white] coordinates {(2B-Ov,68.5) (2B-Sgl,78.3) (2B-Crs,58.8) (4B-Ov,68.1) (4B-Sgl,77.8) (4B-Crs,58.5)};
@@ -527,14 +541,13 @@
   \end{tikzpicture}
   \end{center}
 
-  \vspace{-0.1cm}
-  \begin{block}{Phân tích Hiệu ứng 8K (\code{S2a} \& \code{S2b}, $200\times 4=800$ dòng)}
-    \footnotesize
-    \begin{itemize}\setlength{\itemsep}{1pt}
-      \item \textbf{Single-object tăng mạnh:} 2B $+9.50$\,pp ($p=0.0046$); 4B $+9.75$\,pp ($p=0.0125$). Tổng thể \code{S2a}: 2B \pass\ ($+6.50$\,pp $[+1.87,+11.25]$), 4B \fail\ ($+3.25$\,pp $[-1.87,+8.50]$) vì nhánh \code{Cross} thấp hơn Native ($60.0\%$ vs.\ $63.3\%$).
-      \item \textbf{\code{S2b} ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) \fail:} 2B $0.00$\,pp; 4B $+2.62$\,pp (CI xấp xỉ $[-4.24,+9.48]$), do \code{Florence-2} vẫn nén tile $2\times 2$ xuống $768\times 768$.
+  \vspace{-0.08cm}
+  \flatcard{MadridBlue}{Phân tích Hiệu ứng 8K (\code{S2a} \& \code{S2b}, $200\times 4=800$ dòng)}{%
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Single-object tăng mạnh:} 2B $+9.50$\,pp ($p=0.0046$); 4B $+9.75$\,pp ($p=0.0125$). Tổng thể \code{S2a}: 2B \pass\ ($+6.50$\,pp), 4B \fail\ ($+3.25$\,pp $[-1.87,+8.50]$) vì \code{Cross} thấp hơn Native ($60.0\%$ vs.\ $63.3\%$).
+      \item \textbf{\code{S2b} ($\Delta_{8\text{K}} > \Delta_{4\text{K}}$) \fail:} 2B $0.00$\,pp; 4B $+2.62$\,pp (CI $[-4.24,+9.48]$), do \code{Florence-2} vẫn nén tile $2\times 2$ xuống $768\times 768$.
     \end{itemize}
-  \end{block}
+  }
 
   \takeaway{Crop cô lập (\code{tight}) mạnh trên câu 1 vật thể nhưng \textbf{yếu trên câu đa vật thể/so sánh} $\Rightarrow$ động lực cho Phase 2.}
 \end{frame}
@@ -543,9 +556,10 @@
 \begin{frame}{Bảng điểm Đăng ký Trước Phase 1 \& Chi phí}
   \begin{table}
     \centering
+    \renewcommand{\arraystretch}{1.18}
     \resizebox{\textwidth}{!}{%
     \scriptsize
-    \setlength{\tabcolsep}{3.5pt}
+    \setlength{\tabcolsep}{4pt}
     \begin{tabular}{@{}llllc@{}}
       \toprule
       \textbf{Tiêu chí} & \textbf{Tập \& Mô hình} & \textbf{Ngưỡng khóa sẵn} & \textbf{Kết quả quan sát} & \textbf{K.luận} \\
@@ -561,13 +575,13 @@
     }
   \end{table}
 
-  \begin{block}{Lưu ý Trung thực về Chi phí Tính toán}
-    \small
+  \vspace{0.12cm}
+  \flatcard{WarnAmber}{Lưu ý Trung thực về Chi phí Tính toán}{%
     \begin{itemize}\setlength{\itemsep}{2pt}
-      \item Số token giai đoạn trả lời ($0.34\times$--$0.56\times$) \textbf{chưa tính} các lượt gọi \code{Florence-2} và verifier; trên MME-500 2B tổng thời gian thực tăng $1.66\times$ ($3.22\to 5.35$\,s/mẫu, đỉnh VRAM $6.9$\,GB / $13.4$\,GB).
-      \item Do chưa có baseline Native giảm độ phân giải cùng ngân sách token ($\sim 1.44\text{k}$), nghiên cứu \textbf{không} tuyên bố lợi ích hiệu quả tính toán ròng.
+      \item Số token giai đoạn trả lời ($0.34\times$--$0.56\times$) \textbf{chưa tính} các lượt gọi \code{Florence-2} và verifier; trên MME-500 2B tổng độ trễ tăng $1.66\times$ ($3.22\to 5.35$\,s/mẫu, đỉnh VRAM $6.9$\,GB / $13.4$\,GB).
+      \item Chưa có baseline Native giảm độ phân giải cùng ngân sách token ($\sim 1.44\text{k}$) $\Rightarrow$ \textbf{không} tuyên bố lợi ích hiệu quả tính toán ròng.
     \end{itemize}
-  \end{block}
+  }
 \end{frame}
 
 % ============================================================
@@ -579,10 +593,10 @@
   \small
   Để \textbf{giữ ngữ cảnh so sánh} (ảnh toàn cảnh) mà vẫn chặn rò rỉ, ta đăng ký trước Phase 2 (\code{PREREGISTRATION\_PHASE2.md}) trên \code{Qwen3-VL-2B} (\code{bf16}, Colab Pro L4, LoRA $r=8, \alpha=16$ trên LLM, ViT đóng băng, $600$ bước, batch hiệu dụng $8$):
 
-  \vspace{0.08cm}
+  \vspace{0.1cm}
   \begin{block}{Definition (Causal Monotonicity-Invariance Objective -- \code{CMI-LoRA})}
     \small
-    Trên \code{RefCOCOg-train} đã lọc trùng \code{image\_id} ($14{,}269 \to 2{,}400$ pool, loại $1{,}304$ pool trùng $6{,}391$ ảnh đánh giá, \textbf{0 overlap}):
+    Trên \code{RefCOCOg-train} lọc sạch trùng \code{image\_id} ($14{,}269 \to 2{,}400$ pool, \textbf{0 overlap} với $6{,}391$ ảnh test):
     \vspace{-4pt}
     \[
       \begin{aligned}
@@ -593,10 +607,10 @@
     \vspace{-6pt}
   \end{block}
 
-  \vspace{0.05cm}
-  \begin{itemize}\setlength{\itemsep}{2pt}
-    \item \textbf{4 nhánh thực nghiệm:} \code{CMI-LoRA} (3 seed: 0,1,2) vs.\ \code{Rank-only} ($\lambda=0$, 3 seed) + 2 nhánh khám phá (s0): \code{BCE-only} và \code{Symm.\ L2} ($0.50(m_{\text{dist}}-\operatorname{sg}(m_{\text{gt}}))^2$).
-    \item \textbf{Kiểm định chính \& Kill Rule:} 3-seed \code{CMI-LoRA} phải giảm matched-TPR \code{dist$-$gt} dưới \code{Rank-only} ($\text{CI}_{\text{hi}} < 0$) và giữ AUC không kém quá $-0.010$ trên \code{V*Bench} OOD; nếu không đạt $\to$ báo cáo nguyên văn kết quả âm.
+  \vspace{0.08cm}
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{4 nhánh thực nghiệm:} \code{CMI-LoRA} (3 seed) vs.\ \code{Rank-only} ($\lambda=0$, 3 seed) + 2 nhánh khám phá (s0): \code{BCE-only} và \code{Symm.\ L2} ($0.50(m_{\text{dist}}-\operatorname{sg}(m_{\text{gt}}))^2$).
+    \item \textbf{Kiểm định chính \& Kill Rule:} 3-seed \code{CMI-LoRA} phải giảm matched-TPR \code{dist$-$gt} dưới \code{Rank-only} ($\text{CI}_{\text{hi}} < 0$) và giữ AUC không kém quá $-0.010$ trên \code{V*Bench} OOD.
   \end{itemize}
 \end{frame}
 
@@ -604,9 +618,10 @@
 \begin{frame}{Kết quả Bước B trên 3 Tập OOD (\code{FAIL\_KILL})}
   \begin{table}
     \centering
+    \renewcommand{\arraystretch}{1.15}
     \resizebox{\textwidth}{!}{%
     \scriptsize
-    \setlength{\tabcolsep}{3pt}
+    \setlength{\tabcolsep}{3.2pt}
     \begin{tabular}{@{}l|ccc|cccc|ccc@{}}
       \toprule
       & \multicolumn{3}{c|}{\textbf{V*Bench (Chính, 137 cl.)}} & \multicolumn{4}{c|}{\textbf{RefCOCO+ (255 cl.)}} & \multicolumn{3}{c}{\textbf{Ref-L4 O365 (21 cl.)}} \\
@@ -623,16 +638,16 @@
     }
   \end{table}
 
-  \vspace{-0.1cm}
-  {\tiny\textit{Ghi chú:} Tại step 300 (s0): \code{Rank-only} V* AUC $0.816$ / Ref-L4 $0.948$; \code{CMI-LoRA} V* AUC \textbf{0.848} / RefCOCO+ Sup \textbf{97.7\%}.}
+  \vspace{-0.08cm}
+  {\tiny\textcolor{TextMuted}{Tại step 300 (s0): \code{Rank-only} V* AUC $0.816$ / Ref-L4 $0.948$; \code{CMI-LoRA} V* AUC \textbf{0.848} / RefCOCO+ Sup \textbf{97.7\%}.}}
 
-  \vspace{0.08cm}
+  \vspace{0.1cm}
   \begin{alertblock}{Phán quyết Khóa sẵn 3 Seed (\code{CMI-LoRA} vs.\ \code{Rank-only}): \textbf{FAIL\_KILL}}
-    \small
+    \footnotesize
     \begin{itemize}\setlength{\itemsep}{2pt}
       \item \textbf{V*Bench (Primary):} \code{CMI $-$ Rank} $= +2.57$\,pp $[-0.09,+5.37]$ ($p=0.497$), dù AUC cao hơn $+5.29$\,pp ($0.7043$ vs.\ $0.6513$).
       \item \textbf{RefCOCO+:} $+1.85$\,pp $[-0.26,+3.84]$ (AUC $-0.0011$). \quad \textbf{Ref-L4:} $+4.68$\,pp $[-1.75,+10.69]$ (AUC $-0.0889$).
-      \item Kích hoạt \textit{Kill Rule}: báo cáo trung thực kết quả âm, chuyển sang chẩn đoán nguyên nhân cơ chế.
+      \item Kích hoạt \textit{Kill Rule}: báo cáo trung thực kết quả âm và chẩn đoán cơ chế thất bại.
     \end{itemize}
   \end{alertblock}
 \end{frame}
@@ -643,7 +658,7 @@
     \begin{column}{0.51\textwidth}
       \begin{tikzpicture}
         \begin{axis}[
-          width=5.9cm, height=4.4cm,
+          width=6.0cm, height=4.45cm,
           xlabel={\scriptsize Bước huấn luyện (Seed 0)},
           ylabel={\scriptsize Mean $m_{\text{dist}}$ (logit)},
           ymin=-196, ymax=15,
@@ -651,8 +666,8 @@
           xtick={0,150,300,450,600},
           xticklabel style={font=\tiny},
           yticklabel style={font=\tiny},
-          ymajorgrids=true, grid style={dashed,gray!40},
-          legend style={at={(0.5,1.05)},anchor=south,legend columns=2,draw=none,font=\tiny\sffamily}
+          ymajorgrids=true, grid style={dashed,gray!35},
+          legend style={at={(0.5,1.04)},anchor=south,legend columns=2,draw=none,font=\tiny}
         ]
           \addplot[thick,PlotRed,mark=*,mark size=1.3pt] coordinates {
             (1,-0.4) (20,-4.6) (40,-48.3) (60,-95.1) (80,-135.8) (100,-145.1)
@@ -662,39 +677,39 @@
             (1,-0.4) (100,0.5) (200,1.2) (300,1.9) (450,-1.5) (600,-3.3)
           };
           \draw[dashed,gray] (axis cs:0,-174.4) -- (axis cs:600,-174.4);
-          \node[font=\tiny\sffamily,gray] at (axis cs:330,-186) {Sàn \code{bf16} ($-174.4$)};
+          \node[font=\tiny,gray] at (axis cs:330,-186) {Sàn \code{bf16} ($-174.4$)};
           \legend{\code{CMI-LoRA} (hinge), \code{Symm.\ L2}}
         \end{axis}
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.47\textwidth}
       \begin{block}{1. Bão hòa sàn logit ($-174.4$)}
-        \scriptsize Hinge tuyến tính $\max(0, m_{\text{dist}}-\operatorname{sg}(m_{\text{gt}}))$ giữ gradient hằng khi BCE/CE tắt dần $\Rightarrow$ đẩy cả $m_{\text{dist}}$ ($-161..-172$) và $m_{\text{gt}}$ chạm sàn \code{bf16}, gây đồng hạng ngưỡng (\code{ach\_tpr} $0.89$--$1.00$) phá hiệu chuẩn \code{Ref-L4}.
+        \scriptsize Hinge tuyến tính giữ gradient hằng khi BCE/CE tắt dần $\Rightarrow$ đẩy $m_{\text{dist}}$ ($-161..-172$) và $m_{\text{gt}}$ chạm sàn \code{bf16}, gây đồng hạng ngưỡng (\code{ach\_tpr} $0.89$--$1.00$) phá hiệu chuẩn \code{Ref-L4}.
       \end{block}
-      \vspace{0.06cm}
+      \vspace{0.08cm}
       \begin{block}{2. Đánh đổi Bất biến -- So sánh}
-        \scriptsize \code{Symm.\ L2} giữ $m_{\text{dist}}\approx m_{\text{gt}}\approx -3.3$: làm sụt \textbf{$-17.8$\,pp} câu so sánh nhất (\code{RefCOCO+} $94.6\%\to 76.7\%$), nhưng đạt đỉnh trên \code{V*Bench} không so sánh (\textbf{AUC 0.841, Top-1 92.9\%}).
+        \scriptsize \code{Symm.\ L2} giữ $m_{\text{dist}}\approx m_{\text{gt}}\approx -3.3$: làm sụt \textbf{$-17.8$\,pp} câu so sánh nhất (\code{RefCOCO+} $94.6\%\to 76.7\%$), nhưng đạt đỉnh trên \code{V*Bench} (\textbf{AUC 0.841, Top-1 92.9\%}).
       \end{block}
     \end{column}
   \end{columns}
 
-  \vspace{0.08cm}
-  \footnotesize
-  \textbf{3. Hard-Negative tự đảo ngược rò rỉ:} Chỉ dùng \code{BCE-only} / \code{Rank-only} ($\lambda=0$, không làm mờ phản thực tế) đã biến rò rỉ dương ($+16.1 / +9.1$\,pp) thành loại trừ âm hợp lệ ($-18.3 / -14.7$\,pp), nhưng 600 bước COCO gây overfit \code{V*Bench} (step 300 giữ AUC $0.816$).
+  \vspace{0.1cm}
+  \takeaway{\textbf{3. Hard-Negative tự đảo ngược rò rỉ:} Chỉ dùng \code{BCE/Rank-only} ($\lambda=0$, không làm mờ) đã đảo rò rỉ $+16.1/+9.1 \to -18.3/-14.7$\,pp, nhưng 600 bước COCO gây overfit \code{V*Bench} (step 300 giữ AUC $0.816$).}
 \end{frame}
 
 % ============================================================
 \section{Tổng kết, Giả thuyết đã Loại bỏ \& Đề xuất Hướng đi Tiếp}
 % ============================================================
 
-% SLIDE 18: FALSIFIED HYPOTHESES (REDESIGNED AS CLEAN SUMMARY TABLE)
+% SLIDE 18: FALSIFIED HYPOTHESES SUMMARY TABLE
 \begin{frame}{Tổng kết 5 Giả thuyết đã Bị bác bỏ / Chưa Xác nhận}
   \footnotesize
   Quy trình chẩn đoán có cổng chặn (\textit{gated diagnostics}) và đăng ký trước đã loại bỏ minh bạch 5 giả thuyết:
 
-  \vspace{0.12cm}
+  \vspace{0.14cm}
   \begin{table}
     \centering
+    \renewcommand{\arraystretch}{1.2}
     \resizebox{\textwidth}{!}{%
     \scriptsize
     \setlength{\tabcolsep}{4pt}
@@ -703,13 +718,9 @@
       \textbf{Giả thuyết} & \textbf{Bằng chứng định lượng} & \textbf{Quyết định} \\
       \midrule
       1. Relative Attention (\code{HARI-AAG}) & Chỉ đạt $58.3\%$ ($7/12$) trên ca hòa \code{V*Bench}, thua \code{tight unary} ($75.0\%$) và \code{m\_loc} ($83.3\%$). & \textcolor{FailRed}{\textbf{Loại bỏ}} \\
-      \midrule
-      2. Dual-View \& Prompt phủ định (\code{excl\_mloc}) & Dual-view hạ \code{routed\_gt\_hit} còn $18.2\%$--$31.3\%$; câu phủ định gấp đôi rò rỉ ($+6.97\to +13.48$\,pp). & \textcolor{FailRed}{\textbf{Bác bỏ}} \\
-      \midrule
-      3. Định tuyến tọa độ (\code{crops\_text\_coords}) & Không có tương tác \code{single/cross} vượt \code{union} ở 4K ($[-0.75,+11.0]$) hay 8K ($[-1.75,+10.8]$). & \textcolor{WarnAmber}{\textbf{Chưa xác nhận}} \\
-      \midrule
+      2. Dual-View \& Prompt phủ định & Dual-view hạ \code{routed\_gt\_hit} còn $18.2\%$--$31.3\%$; câu phủ định gấp đôi rò rỉ ($+6.97\to +13.48$\,pp). & \textcolor{FailRed}{\textbf{Bác bỏ}} \\
+      3. Định tuyến tọa độ văn bản & Không có tương tác \code{single/cross} vượt \code{union} ở 4K ($[-0.75,+11.0]$) hay 8K ($[-1.75,+10.8]$). & \textcolor{WarnAmber}{\textbf{Chưa xác nhận}} \\
       4. Scaling 8K (\code{S2b}) \& \code{4B Cross} & \code{S2b} thất bại cả 2B ($0.00$\,pp) và 4B ($+2.62$\,pp); \code{4B cross} thua Native ($60.0\%$ vs.\ $63.3\%$). & \textcolor{FailRed}{\textbf{FAIL}} \\
-      \midrule
       5. Logit Hinge (\code{CMI-LoRA}) & \killtag\ trên cả 3 tập OOD do bão hòa sàn $-174.4$; \code{Rank/BCE-only} tự đảo ngược rò rỉ. & \killtag \\
       \bottomrule
     \end{tabular}%
@@ -719,59 +730,54 @@
 
 % SLIDE 19: LIMITATIONS & DEVIATIONS
 \begin{frame}{Hạn chế \& Sai lệch Đăng ký Trước đã Ghi nhận}
-  \begin{block}{1. Phạm vi mô hình \& Kiểm định cần mở rộng}
-    \small
-    \begin{itemize}\setlength{\itemsep}{2pt}
+  \flatcard{MadridBlue}{1. Phạm vi mô hình \& Kiểm định cần mở rộng}{%
+    \begin{itemize}\setlength{\itemsep}{3pt}
       \item Thực nghiệm giới hạn ở VLM cỡ nhỏ (2B--4B); chưa kiểm chứng ngoại suy trên VLM $\ge 7\text{B}$.
       \item Bước A (\code{excl\_mloc} + matched-TPR) và Bước B (\code{CMI-LoRA}) mới chạy trên \code{Qwen3-VL-2B}; cần lặp Bước A trên \code{SmolVLM2} và \code{InternVL3}.
     \end{itemize}
-  \end{block}
+  }
 
-  \vspace{0.1cm}
-  \begin{block}{2. Hai sai lệch đăng ký trước đã công khai (\code{PREREGISTRATION.md})}
-    \small
-    \begin{itemize}\setlength{\itemsep}{2pt}
+  \vspace{0.18cm}
+  \flatcard{WarnAmber}{2. Hai sai lệch đăng ký trước đã công khai (\code{PREREGISTRATION.md})}{%
+    \begin{itemize}\setlength{\itemsep}{3pt}
       \item \textit{Dev.\ \#1} (\code{6292032}, chỉ IO): đọc stream \code{hr\_bench\_8k.parquet} tránh OOM RAM (0 sai lệch trên \code{MME-500}).
       \item \textit{Dev.\ \#2}: \code{S2b} ghi nhận \fail\ bằng CI độc lập do không còn mảng per-\code{qid} của 4K.
       \item \textbf{Chi phí tính toán:} Chưa có baseline Native giảm độ phân giải cùng token budget; không tuyên bố lợi ích token ròng.
     \end{itemize}
-  \end{block}
+  }
 \end{frame}
 
-% SLIDE 20: THREE KEY FINDINGS
+% SLIDE 20: THREE KEY FINDINGS (MODERN FLAT CARDS)
 \begin{frame}{Ba Phát hiện Cốt lõi (Key Findings)}
-  \begin{block}{Phát hiện 1: Rò rỉ Ngữ cảnh Dual-View là lỗi phạm vi bền vững}
-    \footnotesize
+  \flatcard{FailRed}{Phát hiện 1 -- Rò rỉ Ngữ cảnh Dual-View là lỗi phạm vi bền vững}{%
     Hiện diện xuyên 4 VLM / 3 ViT ($+5.8$--$10.4$\,pp \code{mloc}; $+3.4$--$15.9$\,pp \code{unary}; $+16.1$\,pp \code{RefCOCO+}). Trên \code{Qwen3-VL-2B}, rò rỉ trụ vững ở matched-TPR ($+6.97$--$+7.46$\,pp) và \textbf{nặng gấp đôi} khi thêm câu loại trừ tường minh ($+13.48$\,pp).
-  \end{block}
+  }
 
-  \vspace{0.06cm}
-  \begin{block}{Phát hiện 2: Biên giới thực tế của Pipeline Crop-and-Verify (\code{HARI v3})}
-    \footnotesize
+  \vspace{0.14cm}
+  \flatcard{MadridBlue}{Phát hiện 2 -- Biên giới thực tế của Pipeline Crop-and-Verify (\code{HARI v3})}{%
     Dưới đăng ký trước, \code{HARI v3} (\code{tight} verifier + $3\times 3$ fallback) cải thiện có giới hạn trên \code{MME-500 2B} ($+3.40/+3.95$\,pp, độ trễ $1.66\times$) và \code{HR-8K Single} ($+9.5$--$9.8$\,pp), đồng thời bộc lộ rõ giới hạn ở \code{4B Cross}, token ròng và 8K scaling.
-  \end{block}
+  }
 
-  \vspace{0.06cm}
-  \begin{block}{Phát hiện 3: Cơ chế của Fine-tuning LoRA khắc phục rò rỉ (Phase 2)}
-    \footnotesize
+  \vspace{0.14cm}
+  \flatcard{PassGreen}{Phát hiện 3 -- Cơ chế của Fine-tuning LoRA khắc phục rò rỉ (Phase 2)}{%
     Hard-negative chuẩn (\code{BCE/Rank-only}) tự đảo ngược rò rỉ đa thực thể không cần làm mờ phản thực tế (nhưng overfit \code{V*Bench} ở step 600); \code{CMI-LoRA} thất bại (\killtag) do bão hòa sàn $-174.4$, còn \code{Symm.\ L2} chứng minh đánh đổi bất biến (\code{V* AUC 0.841}) vs.\ so sánh nhất ($-17.8$\,pp).
-  \end{block}
+  }
 \end{frame}
 
-% SLIDE 21: ADVISOR DECISION SLIDE
+% SLIDE 21: ADVISOR DECISION SLIDE (FLAT MODERN COLUMNS)
 \begin{frame}{Đề xuất 2 Hướng Đi tiếp -- Xin ý kiến Thầy}
   \small
   Dựa trên toàn bộ bằng chứng đã thu được, kính xin ý kiến Thầy chốt định hướng cho giai đoạn kế tiếp:
 
-  \vspace{0.12cm}
+  \vspace{0.14cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{block}{Hướng A: Bài báo Chẩn đoán \& Phân tích}
         \footnotesize
         \textbf{Mục tiêu:} Chốt theo hướng \textit{Empirical / Diagnostic Study} (đã hoàn thiện $\sim 85\%$).
-        \begin{itemize}\setlength{\itemsep}{2pt}
+        \begin{itemize}\setlength{\itemsep}{3pt}
           \item Lặp Bước A (\code{excl\_mloc} + matched-TPR) trên \code{SmolVLM2} \& \code{InternVL3}.
-          \item Kiểm chứng ngoại suy trên 1 VLM lớn hơn ($\ge 7\text{B}$) và bổ sung kiểm định \textit{Color-Copy Perturbation}.
+          \item Kiểm chứng ngoại suy trên 1 VLM lớn hơn ($\ge 7\text{B}$) + kiểm định \textit{Color-Copy Perturbation}.
           \item Hoàn thiện bài báo phân tích cơ chế rò rỉ \& biên giới pipeline crop.
         \end{itemize}
       \end{block}
@@ -780,9 +786,9 @@
       \begin{exampleblock}{Hướng B: Method Paper Khắc phục Thực sự}
         \footnotesize
         \textbf{Mục tiêu:} Sửa đúng lỗi bão hòa $-174.4$ để xây dựng method mới thắng rõ ràng.
-        \begin{itemize}\setlength{\itemsep}{2pt}
+        \begin{itemize}\setlength{\itemsep}{3pt}
           \item Thay hinge logit bằng \textbf{hinge bị chặn trên không gian xác suất}: $\max(0, \sigma(m_{\text{dist}}) - \operatorname{sg}(\sigma(m_{\text{gt}})))$.
-          \item Dừng sớm ở step 300 (tránh overfit \code{V*Bench}) + trộn dữ liệu vật thể nhỏ đa tỷ lệ vào \code{RefCOCOg}.
+          \item Dừng sớm ở step 300 + trộn dữ liệu vật thể nhỏ đa tỷ lệ vào \code{RefCOCOg}.
           \item Đánh giá đầu-cuối (end-to-end VQA) trên \code{HR-Bench Cross} và \code{MME-500}.
         \end{itemize}
       \end{exampleblock}
@@ -800,6 +806,7 @@
   \vspace{0.15cm}
   \begin{table}
     \centering
+    \renewcommand{\arraystretch}{1.18}
     \scriptsize
     \setlength{\tabcolsep}{4pt}
     \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
@@ -807,11 +814,8 @@
       \textbf{Prompt} & \textbf{Phạm vi} & \textbf{Nội dung nguyên văn} \\
       \midrule
       \code{unary} & Mơ hồ (\textit{``in this image''}) & \textit{``Is `\{phrase\}' clearly visible in this image? Answer Yes or No.''} \\
-      \midrule
       \code{mloc} & Chỉ vùng crop (\textit{``zoomed''}) & \textit{``Question: \{Q\}. Does this zoomed image clearly show the specific `\{phrase\}' and visual detail needed to answer the question? Answer Yes or No.''} \\
-      \midrule
       \code{excl\_mloc} (Bước A) & \textbf{Loại trừ tường minh} & \textit{``Question: \{Q\}. \textbf{Judge only the zoomed crop. Ignore anything elsewhere in the full image.} Does this zoomed image clearly show...''} \\
-      \midrule
       \code{dual\_ref} (Bước B) & Khung đỏ đối chiếu & \textit{``Image 1 shows the full scene with a red bounding box... Image 2 is a zoomed crop... Does the red-boxed candidate match `\{expr\}'?''} \\
       \bottomrule
     \end{tabular}
