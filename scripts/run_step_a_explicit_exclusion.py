@@ -521,6 +521,7 @@ def main() -> None:
     ap.add_argument("--device", type=str, default="cuda:0")
     ap.add_argument("--dtype", type=str, default="float16")
     ap.add_argument("--max_samples", type=int, default=None)
+    ap.add_argument("--manifest_only", action="store_true")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -529,6 +530,8 @@ def main() -> None:
     manifest = extract_vstar_manifest(
         cfg, manifest_path, device=args.device, dtype=args.dtype, max_samples=args.max_samples
     )
+    if args.manifest_only:
+        return
     run_stage1_and_stage2(cfg, manifest, out_dir, device=args.device, dtype=args.dtype)
 
 

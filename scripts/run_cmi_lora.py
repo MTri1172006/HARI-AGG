@@ -555,13 +555,14 @@ def stage_eval(
             b = c["box"]
             is_pos = bool(c["is_pos"])
             dist_box = c.get("distractor_box")
+            c_expr = str(c.get("phrase") or expr)
             crop = fit_budget(crop_safe(img, b), int(bcfg["crop_max_pixels"]), int(bcfg["crop_min_pixels"]))
             if not skip_tight:
-                tight_parts.append([("img", crop), ("text", tight_ref_prompt(expr))])
+                tight_parts.append([("img", crop), ("text", tight_ref_prompt(c_expr))])
 
             if is_pos or dist_box is None:
                 g_orig = fit_budget(draw_red_box(img, b), int(bcfg["global_max_pixels"]))
-                orig_parts.append(_dual_parts(g_orig, crop, expr))
+                orig_parts.append(_dual_parts(g_orig, crop, c_expr))
             else:
                 cf = build_counterfactual_views(
                     img, b, gt_boxes, dist_box,
@@ -572,9 +573,9 @@ def stage_eval(
                     blur_radius_min=float(bcfg["blur_radius_min"]),
                     precomputed_blurred=blurred,
                 )
-                orig_parts.append(_dual_parts(cf["global_orig"], cf["crop"], expr))
-                cf_parts.append(_dual_parts(cf["global_dist"], cf["crop"], expr))
-                cf_parts.append(_dual_parts(cf["global_gt"], cf["crop"], expr))
+                orig_parts.append(_dual_parts(cf["global_orig"], cf["crop"], c_expr))
+                cf_parts.append(_dual_parts(cf["global_dist"], cf["crop"], c_expr))
+                cf_parts.append(_dual_parts(cf["global_gt"], cf["crop"], c_expr))
                 cf_map.append(ci)
 
         tight_scores = (

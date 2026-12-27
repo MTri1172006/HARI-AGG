@@ -367,16 +367,20 @@ def build_vstar_cmi_eval(step_a_manifest: Path, out_path: Path) -> int:
         out_path.unlink()
     kept = 0
     for r in rows:
-        if not r.get("candidates"):
+        cands = r.get("candidates") or []
+        if not cands:
             continue
+        phrases = list(dict.fromkeys(str(c["phrase"]).strip() for c in cands if c.get("phrase")))
+        expr = phrases[0] if len(phrases) == 1 else (", ".join(phrases) if phrases else r["question"])
         rec = {
             "id": r["id"],
             "image_id": str(r["image_id"]),
             "image": r["image"],
-            "expr": r["question"],
-            "is_superlative": is_superlative_or_ordinal(r["question"]),
+            "expr": expr,
+            "question": r["question"],
+            "is_superlative": is_superlative_or_ordinal(expr) or is_superlative_or_ordinal(r["question"]),
             "gt_boxes": r["gt_boxes"],
-            "candidates": r["candidates"],
+            "candidates": cands,
         }
         append_jsonl(out_path, rec)
         kept += 1
