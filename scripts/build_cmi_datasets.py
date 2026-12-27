@@ -327,8 +327,9 @@ def build_refl4_eval(
             continue
 
         all_boxes = [b for b, _, _ in boxes_and_rows]
+        per_img_kept = 0
         for q_i, (gt_b, expr, cat_id) in enumerate(boxes_and_rows):
-            if len(eval_records) >= max_eval:
+            if len(eval_records) >= max_eval or per_img_kept >= 2:
                 break
             negs = [b for b, _, c in boxes_and_rows if iou(b, gt_b) <= 1e-6 and (cat_id is None or c == cat_id)]
             if not negs:
@@ -346,6 +347,7 @@ def build_refl4_eval(
                         "distractor_box": [round(v, 2) for v in db] if db is not None else None,
                     }
                 )
+            per_img_kept += 1
             eval_records.append(
                 {
                     "id": f"refl4_o365_{img_key}_{q_i}",

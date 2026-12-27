@@ -79,6 +79,9 @@ class CMIVerifierModel:
         use_grad_ckpt: bool = False,
     ) -> None:
         from transformers import AutoModelForImageTextToText, AutoProcessor
+        from transformers.utils import logging as hf_logging
+
+        hf_logging.set_verbosity_error()
 
         self.model_id = model_id
         self.dtype = resolve_dtype(dtype)
