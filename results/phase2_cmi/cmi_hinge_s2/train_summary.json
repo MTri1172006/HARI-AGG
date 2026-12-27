@@ -1,0 +1,8 @@
+{
+  "arm": "cmi_hinge",
+  "seed": 2,
+  "steps": 600,
+  "peak_vram_gb": 16.43,
+  "elapsed_s": 4518.2,
+  "adapter_dir": "results/phase2_cmi/cmi_hinge_s2/adapter"
+}

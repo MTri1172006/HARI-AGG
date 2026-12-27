@@ -1,0 +1,8 @@
+{
+  "arm": "rank_only",
+  "seed": 0,
+  "steps": 600,
+  "peak_vram_gb": 16.43,
+  "elapsed_s": 2408.9,
+  "adapter_dir": "results/phase2_cmi/rank_only_s0/adapter"
+}

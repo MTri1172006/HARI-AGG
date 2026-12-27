@@ -1,0 +1,97 @@
+{
+  "tag": "cmi_hinge_s1_refcocoplus",
+  "adapter_path": "/content/HARI-AGG/results/phase2_cmi/cmi_hinge_s1/adapter",
+  "n_pos": 300,
+  "n_neg_cf": 683,
+  "default_tpr_dual": 0.9567,
+  "ranking_dual": {
+    "auc": 0.9906,
+    "tpr_at_fpr": 0.9667,
+    "actual_fpr": 0.0483,
+    "thresh": -0.4998
+  },
+  "ranking_tight": {
+    "auc": 0.9066,
+    "tpr_at_fpr": 0.5767,
+    "actual_fpr": 0.0498,
+    "thresh": 3.125
+  },
+  "continuous_margin_leakage": {
+    "mean_m_dist": -159.9656,
+    "mean_m_gt": -145.1487,
+    "mean_dist_minus_gt": -14.8168,
+    "frac_dist_gt_gt": 0.1288
+  },
+  "leakage_dist_vs_gt_matched_tpr": {
+    "target_tpr": 0.9533,
+    "achieved_tpr": 0.9533,
+    "threshold": 0.4908,
+    "box_fpr_a": 0.041,
+    "box_fpr_b": 0.101,
+    "box_delta": -0.06,
+    "cluster_fpr_a": 0.059,
+    "cluster_fpr_b": 0.1347,
+    "cluster_delta": -0.0758,
+    "cluster_ci95": [
+      -0.1046,
+      -0.0488
+    ],
+    "cluster_higher_lower_tie": [
+      2,
+      40,
+      213
+    ],
+    "cluster_sign_p": 0.0,
+    "n_boxes": 683,
+    "n_clusters": 255
+  },
+  "leakage_dist_vs_gt_tpr75": {
+    "target_tpr": 0.75,
+    "achieved_tpr": 0.75,
+    "threshold": 3.9688,
+    "box_fpr_a": 0.0044,
+    "box_fpr_b": 0.0293,
+    "box_delta": -0.0249,
+    "cluster_fpr_a": 0.0072,
+    "cluster_fpr_b": 0.0423,
+    "cluster_delta": -0.0351,
+    "cluster_ci95": [
+      -0.0561,
+      -0.0176
+    ],
+    "cluster_higher_lower_tie": [
+      0,
+      17,
+      238
+    ],
+    "cluster_sign_p": 1.5e-05,
+    "n_boxes": 683,
+    "n_clusters": 255
+  },
+  "artifact_orig_vs_dist_matched_tpr": {
+    "target_tpr": 0.9533,
+    "achieved_tpr": 0.9533,
+    "threshold": 0.4908,
+    "box_fpr_a": 0.0381,
+    "box_fpr_b": 0.041,
+    "box_delta": -0.0029,
+    "cluster_fpr_a": 0.0513,
+    "cluster_fpr_b": 0.059,
+    "cluster_delta": -0.0077,
+    "cluster_ci95": [
+      -0.0252,
+      0.0082
+    ],
+    "cluster_higher_lower_tie": [
+      5,
+      7,
+      243
+    ],
+    "cluster_sign_p": 0.774414,
+    "n_boxes": 683,
+    "n_clusters": 255
+  },
+  "top1_selection_acc": 0.9767,
+  "top1_superlative_acc": 0.9302,
+  "direct_grounding_acc_iou50": null
+}

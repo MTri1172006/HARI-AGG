@@ -1,0 +1,97 @@
+{
+  "tag": "zeroshot_refl4",
+  "adapter_path": null,
+  "n_pos": 300,
+  "n_neg_cf": 112,
+  "default_tpr_dual": 0.84,
+  "ranking_dual": {
+    "auc": 0.9057,
+    "tpr_at_fpr": 0.5867,
+    "actual_fpr": 0.0446,
+    "thresh": 3.625
+  },
+  "ranking_tight": {
+    "auc": 0.9135,
+    "tpr_at_fpr": 0.6733,
+    "actual_fpr": 0.0357,
+    "thresh": -1.75
+  },
+  "continuous_margin_leakage": {
+    "mean_m_dist": -4.1161,
+    "mean_m_gt": -5.4051,
+    "mean_dist_minus_gt": 1.2891,
+    "frac_dist_gt_gt": 0.6339
+  },
+  "leakage_dist_vs_gt_matched_tpr": {
+    "target_tpr": 0.84,
+    "achieved_tpr": 0.84,
+    "threshold": -0.02,
+    "box_fpr_a": 0.1875,
+    "box_fpr_b": 0.0982,
+    "box_delta": 0.0893,
+    "cluster_fpr_a": 0.1905,
+    "cluster_fpr_b": 0.0992,
+    "cluster_delta": 0.0913,
+    "cluster_ci95": [
+      0.0079,
+      0.2103
+    ],
+    "cluster_higher_lower_tie": [
+      5,
+      1,
+      15
+    ],
+    "cluster_sign_p": 0.21875,
+    "n_boxes": 112,
+    "n_clusters": 21
+  },
+  "leakage_dist_vs_gt_tpr75": {
+    "target_tpr": 0.75,
+    "achieved_tpr": 0.76,
+    "threshold": 2.0,
+    "box_fpr_a": 0.1161,
+    "box_fpr_b": 0.0446,
+    "box_delta": 0.0714,
+    "cluster_fpr_a": 0.1183,
+    "cluster_fpr_b": 0.0468,
+    "cluster_delta": 0.0714,
+    "cluster_ci95": [
+      0.0119,
+      0.1429
+    ],
+    "cluster_higher_lower_tie": [
+      4,
+      0,
+      17
+    ],
+    "cluster_sign_p": 0.125,
+    "n_boxes": 112,
+    "n_clusters": 21
+  },
+  "artifact_orig_vs_dist_matched_tpr": {
+    "target_tpr": 0.84,
+    "achieved_tpr": 0.84,
+    "threshold": -0.02,
+    "box_fpr_a": 0.1875,
+    "box_fpr_b": 0.1875,
+    "box_delta": 0.0,
+    "cluster_fpr_a": 0.1944,
+    "cluster_fpr_b": 0.1905,
+    "cluster_delta": 0.004,
+    "cluster_ci95": [
+      -0.0238,
+      0.0357
+    ],
+    "cluster_higher_lower_tie": [
+      1,
+      1,
+      19
+    ],
+    "cluster_sign_p": 1.0,
+    "n_boxes": 112,
+    "n_clusters": 21
+  },
+  "top1_selection_acc": 0.9433,
+  "top1_superlative_acc": 0.978,
+  "direct_grounding_acc_iou50": 0.7267
+}

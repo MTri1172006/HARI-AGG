@@ -1,0 +1,48 @@
+{
+  "suite": "vstar",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "reference_tpr_zeroshot_dual": 0.7059,
+  "n_clusters": 137,
+  "cmi_hinge_seed_avg_leakage": -0.036,
+  "rank_only_seed_avg_leakage": -0.0617,
+  "primary_diff_cmi_minus_rank": 0.0257,
+  "primary_ci95": [
+    -0.0009,
+    0.0537
+  ],
+  "clusters_cmi_lower_higher_tie": [
+    49,
+    57,
+    31
+  ],
+  "sign_p": 0.496754,
+  "continuous_cmi_mean_margin_gap": -0.5266,
+  "continuous_rank_mean_margin_gap": -0.6858,
+  "continuous_diff_cmi_minus_rank": 0.1592,
+  "continuous_ci95": [
+    -2.3226,
+    2.7609
+  ],
+  "continuous_clusters_cmi_lower_higher_tie": [
+    60,
+    77,
+    0
+  ],
+  "continuous_sign_p": 0.171409,
+  "cmi_hinge_seed_aucs": [
+    0.773,
+    0.653,
+    0.6868
+  ],
+  "rank_only_seed_aucs": [
+    0.7037,
+    0.6325,
+    0.6178
+  ],
+  "auc_diff_cmi_minus_rank": 0.0529,
+  "PRIMARY_VERDICT": "FAIL_KILL"
+}
