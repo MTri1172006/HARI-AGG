@@ -245,8 +245,8 @@
       every node near coord/.append style={font=\tiny\sffamily},
       legend style={at={(0.5,1.04)},anchor=south,legend columns=2,draw=none,font=\scriptsize\sffamily}
     ]
-      \addplot[fill=PlotBlue,draw=white] coordinates {(Qwen3-2B,6.5) (Qwen3-4B,2.4) (SmolVLM2,5.8) (InternVL3,10.4)};
-      \addplot[fill=PlotRed,draw=white] coordinates {(Qwen3-2B,15.9) (Qwen3-4B,14.9) (SmolVLM2,3.4) (InternVL3,13.6)};
+      \addplot[fill=PlotBlue,draw=white] coordinates {(Qwen3-2B,7.0) (Qwen3-4B,2.4) (SmolVLM2,5.8) (InternVL3,10.4)};
+      \addplot[fill=PlotRed,draw=white] coordinates {(Qwen3-2B,15.9) (Qwen3-4B,3.7) (SmolVLM2,3.4) (InternVL3,13.6)};
       \legend{\code{mloc} (``this zoomed image''), \code{unary} (``in this image'')}
     \end{axis}
   \end{tikzpicture}
@@ -257,7 +257,7 @@
     \small
     \begin{itemize}
       \item Dưới \code{mloc}: rò rỉ mục tiêu thuần túy tăng FPR thêm \textbf{+5.8 đến +10.4\,pp} ở 3/4 VLM ($p \le 0.002$; \code{Qwen3-4B} không có ý nghĩa: $+2.4$\,pp, $p=0.227$).
-      \item Dưới \code{unary}: xuất hiện ở \textbf{cả 4/4 VLM} (\textbf{+3.4 đến +15.9\,pp}), vượt phụ lục đăng ký trước \code{A1--A2} (\pass\ 2/2) với kiểm soát mờ $\Delta_{\text{blur}} \le +1.1$\,pp.
+      \item Dưới \code{unary}: xuất hiện ở \textbf{cả 4/4 VLM} (\textbf{+3.4 đến +15.9\,pp}), vượt phụ lục đăng ký trước \code{A1--A2} (\pass\ 2/2) với kiểm soát mờ $\Delta_{\text{blur}} \le +1.1$\,pp (7/8) và $+2.2$\,pp trên \code{InternVL3}.
     \end{itemize}
   \end{block}
 \end{frame}
@@ -486,7 +486,7 @@
       \midrule
       Zero-shot (red-box) & .812 & 88.7 & $+0.3$ & .809 & 77.3 & 65.1 & \textcolor{FailRed}{\textbf{$+16.1$}} & .906 & 94.3 & \textcolor{FailRed}{\textbf{$+9.1$}} \\
       \code{BCE-only} (s0) & .684 & 76.2 & $-7.8$ & .992 & 96.3 & 95.4 & $-18.3$ & \textbf{.944} & 91.0 & $-14.7$ \\
-      \code{Rank-only} (3s) & .652 & 70.8 & $-6.2$ & \textbf{.991} & 97.2 & 94.6 & $-10.0$ & .913 & 90.3 & $-8.7$ \\
+      \code{Rank-only} (3s) & .651 & 70.8 & $-6.2$ & \textbf{.991} & 97.2 & 94.6 & $-10.0$ & .913 & 90.3 & $-8.7$ \\
       \code{CMI-LoRA} (3s) & .704 & 74.6 & $-3.6$ & .990 & \textbf{97.6} & 94.6 & $-8.1$ & .824 & 89.8 & $-4.0$ \\
       \rowcolor{MadridSoft}
       \code{Symm.\ L2} (s0) & \textbf{.841} & \textbf{92.9} & $-0.7$ & .960 & 93.7 & \textcolor{FailRed}{\textbf{76.7}} & $-1.7$ & .791 & 84.3 & $+3.2$ \\
